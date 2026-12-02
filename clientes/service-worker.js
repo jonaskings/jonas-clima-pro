@@ -1,11 +1,32 @@
-const CACHE = 'jonas-clima-clientes-v33';
+const CACHE_PREFIX = 'jonas-clima-clientes-v';
+const CACHE = CACHE_PREFIX + 34;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', '../jonas-clima-pro-icon.png'];
-self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
-self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
+const assetUrls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE).map(key => caches.delete(key))))
+    .then(() => self.clients.claim()));
+});
+
 self.addEventListener('fetch', event => {
-  if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).then(response => { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put('./index.html', copy)); return response; }).catch(() => caches.match('./index.html')));
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  if (request.mode === 'navigate') {
+    const url = new URL(request.url);
+    url.search = '';
+    if (!assetUrls.has(url.href)) return;
+    event.respondWith(fetch(request).catch(async () => {
+      const cache = await caches.open(CACHE);
+      return (await cache.match(url.href)) || Response.error();
+    }));
     return;
   }
-  event.respondWith(caches.match(event.request).then(hit => hit || fetch(event.request)));
+  if (assetUrls.has(request.url)) {
+    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(request)) || fetch(request)));
+  }
 });
