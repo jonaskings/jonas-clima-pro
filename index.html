@@ -297,9 +297,9 @@
       Object.entries(preset).forEach(([name,value]) => { const input=form.elements.namedItem(name); if(input) input.value=value || ''; });
       if (type === 'invoice') {
         invoiceDraftLines=(preset.lines||[{description:'',quantity:1,unitPrice:0}]).map(item=>({...item}));
-        form.insertAdjacentHTML('beforeend','<div class="field"><label>Agregar servicio del catálogo</label><select id="invoiceServiceSelect"><option value="">Selecciona un servicio…</option>'+invoiceServiceCatalog.map((service,index)=>'<option value="'+index+'">'+service.name+' — RD$ '+service.price.toLocaleString('es-DO')+'</option>').join('')+'</select></div><div class="field"><label>Servicios y materiales *</label><div id="invoiceLines"></div><button class="action-button secondary" id="addInvoiceLine" type="button">+ Agregar concepto manual</button></div><label class="checkbox-field"><input id="applyItbis" name="applyItbis" type="checkbox"> Aplicar ITBIS (18%)</label><div class="invoice-summary" id="invoiceSummary"></div>');
+        form.insertAdjacentHTML('beforeend','<div class="field"><label>Agregar servicio del catálogo</label><select id="invoiceServiceSelect"><option value="">Selecciona un servicio…</option>'+invoiceServiceCatalog.map((service,index)=>'<option value="'+index+'">'+service.name+(service.price === null ? ' — Precio manual' : ' — RD$ '+service.price.toLocaleString('es-DO'))+'</option>').join('')+'</select></div><div class="field"><label>Servicios y materiales *</label><div id="invoiceLines"></div><button class="action-button secondary" id="addInvoiceLine" type="button">+ Agregar concepto manual</button></div><label class="checkbox-field"><input id="applyItbis" name="applyItbis" type="checkbox"> Aplicar ITBIS (18%)</label><div class="invoice-summary" id="invoiceSummary"></div>');
         document.getElementById('addInvoiceLine').addEventListener('click',()=>{invoiceDraftLines.push({description:'',quantity:1,unitPrice:0});renderInvoiceLines()});
-        document.getElementById('invoiceServiceSelect').addEventListener('change',event=>{const selected=event.target.value;if(selected==='')return;const service=invoiceServiceCatalog[Number(selected)];if(service){const line={description:service.name,quantity:1,unitPrice:service.price};const blank=invoiceDraftLines.findIndex(item=>!item.description.trim() && Number(item.unitPrice)===0);if(blank<0)invoiceDraftLines.push(line);else invoiceDraftLines[blank]=line;renderInvoiceLines()}event.target.value='';});
+        document.getElementById('invoiceServiceSelect').addEventListener('change',event=>{const selected=event.target.value;if(selected==='')return;const service=invoiceServiceCatalog[Number(selected)];if(service){const line={description:service.name,quantity:1,unitPrice:service.price ?? ''};const blank=invoiceDraftLines.findIndex(item=>!item.description.trim() && Number(item.unitPrice)===0);if(blank<0)invoiceDraftLines.push(line);else invoiceDraftLines[blank]=line;renderInvoiceLines()}event.target.value='';});
         document.getElementById('applyItbis').checked=!!preset.applyItbis;
         document.getElementById('applyItbis').addEventListener('change',updateInvoiceSummary);
         renderInvoiceLines();
@@ -333,9 +333,75 @@
       {name:'Instalación de lámpara pequeña',price:750},
       {name:'Instalación de espejo grande',price:1500},
       {name:'Instalación de espejo pequeño',price:800},
-      {name:'Instalación de televisión',price:1000}
+      {name:'Instalación de televisión',price:1000},
+      {name:"Reubicación de aire acondicionado",price:null},
+      {name:"Detección de fugas de refrigerante",price:null},
+      {name:"Cambio de capacitor de aire acondicionado",price:null},
+      {name:"Cambio de sensor de aire acondicionado",price:null},
+      {name:"Destape de drenaje de aire acondicionado",price:null},
+      {name:"Tubería adicional de aire acondicionado (por metro)",price:null},
+      {name:"Drenaje adicional de aire acondicionado (por metro)",price:null},
+      {name:"Diagnóstico de nevera o congelador",price:null},
+      {name:"Limpieza del condensador de nevera o congelador",price:null},
+      {name:"Cambio de goma de puerta de nevera o congelador",price:null},
+      {name:"Cambio de termostato de nevera o congelador",price:null},
+      {name:"Cambio de relé de arranque de nevera o congelador",price:null},
+      {name:"Cambio de ventilador de nevera o congelador",price:null},
+      {name:"Reparación del sistema de deshielo",price:null},
+      {name:"Cambio de compresor de nevera o congelador",price:null},
+      {name:"Instalación de lavadora",price:null},
+      {name:"Instalación de secadora",price:null},
+      {name:"Diagnóstico de lavadora",price:null},
+      {name:"Diagnóstico de secadora",price:null},
+      {name:"Limpieza de filtro de lavadora o secadora",price:null},
+      {name:"Cambio de bomba de desagüe de lavadora",price:null},
+      {name:"Cambio de manguera de lavadora",price:null},
+      {name:"Cambio de válvula de entrada de lavadora",price:null},
+      {name:"Cambio de correa de lavadora o secadora",price:null},
+      {name:"Limpieza de ducto de secadora",price:null},
+      {name:"Instalación de plafón",price:null},
+      {name:"Instalación de lámpara LED",price:null},
+      {name:"Instalación de abanico de techo",price:null},
+      {name:"Instalación de extractor de baño",price:null},
+      {name:"Instalación de tomacorriente",price:null},
+      {name:"Instalación de interruptor",price:null},
+      {name:"Instalación de timbre",price:null},
+      {name:"Instalación de protector de voltaje",price:null},
+      {name:"Diagnóstico de falla eléctrica",price:null},
+      {name:"Instalación de circuito dedicado para aire acondicionado",price:null},
+      {name:"Cambio de soporte de televisión",price:null},
+      {name:"Instalación de barra de sonido",price:null},
+      {name:"Organización de cables",price:null},
+      {name:"Instalación de repisa",price:null},
+      {name:"Instalación de cuadro",price:null},
+      {name:"Instalación de cortinero",price:null},
+      {name:"Instalación de persiana",price:null},
+      {name:"Soporte de pared para televisión",price:null},
+      {name:"Canaleta para cables (por metro)",price:null},
+      {name:"Anclajes para montaje",price:null},
+      {name:"Configuración de router",price:null},
+      {name:"Instalación de repetidor Wi-Fi",price:null},
+      {name:"Instalación de punto de red",price:null},
+      {name:"Instalación de cámara de seguridad",price:null},
+      {name:"Configuración de DVR/NVR",price:null},
+      {name:"Instalación de videoportero",price:null},
+      {name:"Configuración de cerradura inteligente",price:null},
+      {name:"Cambio de grifo",price:null},
+      {name:"Instalación de ducha",price:null},
+      {name:"Cambio de sifón",price:null},
+      {name:"Reparación de fuga de agua visible",price:null},
+      {name:"Cambio de accesorios del inodoro",price:null},
+      {name:"Instalación de filtro de agua",price:null},
+      {name:"Diagnóstico de bomba de agua",price:null},
+      {name:"Cambio de flotador de tinaco",price:null},
+      {name:"Diagnóstico de inversor",price:null},
+      {name:"Revisión de baterías de respaldo",price:null},
+      {name:"Mantenimiento de UPS",price:null},
+      {name:"Reemplazo de baterías de respaldo",price:null},
+      {name:"Revisión de conexiones de respaldo eléctrico",price:null},
+      {name:"Instalación de inversor o sistema de respaldo",price:null}
     ];
-    function renderInvoiceLines(){const wrap=document.getElementById('invoiceLines');if(!wrap)return;wrap.innerHTML=invoiceDraftLines.map((item,index)=>`<div class="invoice-line"><div class="invoice-line-grid"><div class="field"><label>Descripción</label><input data-line-description="${index}" value="${escape(item.description)}" placeholder="Servicio, pieza o material"></div><div class="field"><label>Cantidad</label><input data-line-quantity="${index}" type="number" min="0.01" step="0.01" value="${Number(item.quantity)||1}"></div><div class="field"><label>Precio unitario RD$</label><input data-line-price="${index}" type="number" min="0" step="0.01" value="${Number(item.unitPrice)||0}"></div></div>${invoiceDraftLines.length>1?`<button class="invoice-line-remove" data-remove-line="${index}" type="button">Quitar concepto</button>`:''}</div>`).join('');wrap.querySelectorAll('[data-line-description]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineDescription)].description=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-quantity]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineQuantity)].quantity=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-price]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.linePrice)].unitPrice=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-remove-line]').forEach(button=>button.addEventListener('click',()=>{invoiceDraftLines.splice(Number(button.dataset.removeLine),1);renderInvoiceLines()}));document.getElementById('discount')?.addEventListener('input',updateInvoiceSummary);updateInvoiceSummary()}
+    function renderInvoiceLines(){const wrap=document.getElementById('invoiceLines');if(!wrap)return;wrap.innerHTML=invoiceDraftLines.map((item,index)=>`<div class="invoice-line"><div class="invoice-line-grid"><div class="field"><label>Descripción</label><input data-line-description="${index}" value="${escape(item.description)}" placeholder="Servicio, pieza o material"></div><div class="field"><label>Cantidad</label><input data-line-quantity="${index}" type="number" min="0.01" step="0.01" value="${Number(item.quantity)||1}"></div><div class="field"><label>Precio unitario RD$</label><input data-line-price="${index}" type="number" min="0" step="0.01" value="${item.unitPrice === '' ? '' : Number(item.unitPrice)||0}" placeholder="Escribe el precio"></div></div>${invoiceDraftLines.length>1?`<button class="invoice-line-remove" data-remove-line="${index}" type="button">Quitar concepto</button>`:''}</div>`).join('');wrap.querySelectorAll('[data-line-description]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineDescription)].description=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-quantity]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineQuantity)].quantity=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-price]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.linePrice)].unitPrice=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-remove-line]').forEach(button=>button.addEventListener('click',()=>{invoiceDraftLines.splice(Number(button.dataset.removeLine),1);renderInvoiceLines()}));document.getElementById('discount')?.addEventListener('input',updateInvoiceSummary);updateInvoiceSummary()}
     async function resetAdminPassword() {
       if (!window.jonasCloud) { toast('La conexión no está disponible'); return; }
       const email = document.getElementById('email').value.trim();
@@ -366,6 +432,10 @@
       if (modalType === 'appointment') state.appointments.push({id,...data,status:'Pendiente'});
       if (modalType === 'diagnostic') state.diagnostics.unshift({id,...data,date:'Hoy'});
       if (modalType === 'invoice') {
+        if (invoiceDraftLines.some(item => String(item.description || '').trim() && item.unitPrice === '')) {
+          toast('Completa el precio unitario de cada concepto');
+          return;
+        }
         const lines=invoiceDraftLines.map(item=>({description:String(item.description||'').trim(),quantity:Number(item.quantity),unitPrice:Number(item.unitPrice)})).filter(item=>item.description);
         if(!lines.length){toast('Agrega por lo menos un concepto a la factura');return}
         if (!form.reportValidity()) return;
