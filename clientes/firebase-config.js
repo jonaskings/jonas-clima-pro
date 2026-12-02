@@ -11,6 +11,10 @@
     measurementId: 'G-FFRJ2EWEET'
   };
   if (!window.firebase) return;
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  window.jonasCloud = { auth: firebase.auth(), db: firebase.firestore(), firebase };
+  const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+  if (app.options.projectId !== firebaseConfig.projectId) {
+    console.error('Proyecto Firebase incorrecto');
+    return;
+  }
+  window.jonasCloud = { auth: app.auth(), db: app.firestore(), firebase };
 })();
