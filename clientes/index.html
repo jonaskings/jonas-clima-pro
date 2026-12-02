@@ -22,6 +22,9 @@
     .finder-input input{min-width:0;flex:1;padding:10px;font-size:16px;border:1px solid var(--line);border-radius:8px}
     .finder-input button,.finder-head button{width:auto;margin:0}
     #customerFinderResults .action{margin:6px 0}
+    #customerFinderResults [data-finder-service]{display:grid;gap:4px;text-align:left;justify-items:start;line-height:1.3}
+    #customerFinderResults [data-finder-service] span{float:none;text-align:left;margin:0}
+    #customerFinderResults [data-finder-service] span:last-child{font-size:13px;color:var(--muted);font-weight:650}
     [id^="customer-service-"]{scroll-margin-top:16px}
     [id^="customer-service-"]:focus{outline:2px solid var(--blue);outline-offset:3px}
   </style>
@@ -634,11 +637,12 @@
     const finderWords = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
     const commonFinderWords = new Set('a al de del el la los las un una mi me que para por con sin necesito quiero como donde puedo en se esta hace hace tengo buscar servicio precio cuanto cuesta cual'.split(' '));
     const serviceSuggestions = [
-      [/\b(?:aire|ac|a c)\b.*\b(?:no enfria|no prende|no enciende|falla|bota agua|gotea)\b|\b(?:no enfria|no prende|no enciende|bota agua|gotea)\b.*\b(?:aire|ac|a c)\b/, 'diagnostico aire acondicionado'],
-      [/\b(?:nevera|refrigerador|heladera|congelador)\b.*\b(?:no enfria|no prende|no congela|falla)\b/, 'diagnostico nevera'],
-      [/\b(?:lavadora|secadora)\b.*\b(?:no prende|no enciende|falla|no desagua|no drena)\b/, 'diagnostico'],
-      [/\b(?:lavar|limpiar|limpieza|lavado)\b.*\b(?:aire|ac|a c)\b/, 'mantenimiento preventivo limpieza profunda'],
-      [/\b(?:quitar|retirar|desmontar)\b.*\b(?:aire|ac|a c)\b/, 'desinstalacion aire']
+      {equipment:/\b(?:aire|ac)\b/, symptom:/\b(?:no enfria|no prende|no enciende|falla|bota agua|gotea)\b/, ids:['diagnostico','servicio-diagnostico-al-equipo']},
+      {equipment:/\b(?:nevera|refrigerador|heladera|congelador)\b/, symptom:/\b(?:no enfria|no prende|no enciende|no congela|falla)\b/, ids:['servicio-diagnostico-de-nevera-o-congelador']},
+      {equipment:/\blavadora\b/, symptom:/\b(?:no prende|no enciende|falla|no desagua|no drena|no centrifuga)\b/, ids:['servicio-diagnostico-de-lavadora']},
+      {equipment:/\bsecadora\b/, symptom:/\b(?:no prende|no enciende|falla|no seca|no calienta)\b/, ids:['servicio-diagnostico-de-secadora']},
+      {equipment:/\b(?:aire|ac)\b/, symptom:/\b(?:lavar|limpiar|limpieza|lavado)\b/, ids:['mantenimiento','servicio-limpieza-profunda']},
+      {equipment:/\b(?:aire|ac)\b/, symptom:/\b(?:quitar|retirar|desmontar)\b/, ids:['desinstalacion']}
     ];
     function findCustomerServices(query, assist = false) {
       const typed = finderWords(query);
@@ -647,21 +651,24 @@
         .replace(/\b(?:instalar|intalacion|instalacion)\b/g,'instalacion')
         .replace(/\babanicos?\b/g,'abanico').replace(/\blamparas?\b/g,'lampara')
         .replace(/\b(?:ac|a c)\b/g,'aire acondicionado');
-      const suggested = assist ? serviceSuggestions.find(([pattern]) => pattern.test(typed))?.[1] : '';
+      if (assist) {
+        const related = serviceSuggestions.find(rule => rule.equipment.test(typed) && rule.symptom.test(typed));
+        if (related) return related.ids.map(id => services.find(service => service.id === id)).filter(Boolean);
+      }
       const words = value => [...new Set(value.split(' ').filter(word => word.length>1 && !commonFinderWords.has(word)))];
       const terms = words(normalized);
-      const hints = words(suggested || '');
+
       const entries = services.flatMap(service => {
         const name = finderWords(service.name);
         const details = finderWords(service.description || '');
         const nameWords = name.split(' ');
         const match = (term, tokens) => tokens.some(token => token === term || (term.length >= 4 && token.startsWith(term)));
         const matching = terms.filter(term => match(term,nameWords) || match(term,details.split(' '))).length;
-        const hintScore = hints.filter(term => match(term,nameWords)).length;
-        if (hints[0] === 'diagnostico' && !match('diagnostico', nameWords)) return [];
-        const score = matching * 3 + terms.filter(term => match(term,nameWords)).length * 2 + hintScore * 7 +
+
+
+        const score = matching * 3 + terms.filter(term => match(term,nameWords)).length * 2 +
           (normalized && name.includes(normalized) ? 12 : 0);
-        if (!score || (!assist && terms.length > 1 && matching !== terms.length)) return [];
+        if (!score || matching !== terms.length) return [];
         return [{service,score}];
       });
       return entries.sort((a,b)=>b.score-a.score).slice(0,10).map(item=>item.service);
@@ -714,7 +721,7 @@
     document.getElementById('openCustomerSearch').onclick = () => openCustomerFinder('search');
     document.getElementById('openCustomerAssistant').onclick = () => openCustomerFinder('assistant');
     document.getElementById('customerFinderForm').addEventListener('submit',event => {event.preventDefault();renderFinderResults();});
-    finderInput.addEventListener('input', () => {if (finderMode === 'search') renderFinderResults();});
+    finderInput.addEventListener('input', () => {renderFinderResults();});
     finderResults.addEventListener('click', event => {
       const button = event.target.closest('[data-finder-go], [data-finder-service]');
       if (!button) return;
