@@ -136,6 +136,7 @@
     const copy = (value) => JSON.parse(JSON.stringify(value));
     let state; try { state = JSON.parse(localStorage.getItem('jonas-clima-pro')) || copy(defaults); } catch { state = copy(defaults); }
     if (!Array.isArray(state.invoices)) state.invoices = [];
+    if (!Array.isArray(state.maintenanceReminders)) state.maintenanceReminders = [];
     if (!Array.isArray(state.claims)) state.claims = [];
     state.appointments.forEach(item=>{if(item.status==='Confirmada')item.status='Recibido'});
     if (!state.settings) state.settings = { theme:'azul', background:'claro', textSize:'normal' };
@@ -175,11 +176,110 @@
       add.style.display = ['settings', 'invoices'].includes(activeTab) ? 'none' : '';
       if (activeTab === 'settings') renderSettings();
     }
+    function maintenanceToday() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone:'America/Santo_Domingo', year:'numeric', month:'2-digit', day:'2-digit'
+      }).formatToParts();
+      const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return date.year + '-' + date.month + '-' + date.day;
+    }
+    function nextMaintenanceDate(date) {
+      const [year, month, day] = date.split('-').map(Number);
+      const first = new Date(Date.UTC(year, month + 5, 1));
+      const maxDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+      first.setUTCDate(Math.min(day, maxDay));
+      return first.toISOString().slice(0, 10);
+    }
+    function addMaintenanceReminder({client, phone, equipment, date}) {
+      state.maintenanceReminders.push({
+        id:crypto.randomUUID(), client:client.trim(), phone:phone || '', equipment:equipment || 'Aire acondicionado',
+        lastService:date, dueDate:nextMaintenanceDate(date)
+      });
+    }
+    function maintenanceReminderMarkup() {
+      const today = maintenanceToday();
+      const reminders = [...state.maintenanceReminders].sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+      return `<div class="section-head"><h2>Mantenimiento de aires</h2><button class="refresh-orders" id="addMaintenanceReminder" type="button">+ Registrar</button></div>
+        <div class="list">${reminders.length ? `<button class="action-button secondary" id="enableMaintenanceNotices" type="button">Activar avisos</button>` : ''}
+        ${reminders.length ? reminders.map(item => `<article class="settings-card">
+          <div class="card-top"><h3>${escape(item.client)}</h3><span class="status ${item.dueDate > today ? 'confirmed' : ''}">${item.dueDate < today ? 'Vencido' : item.dueDate === today ? 'Vence hoy' : 'Programado'}</span></div>
+          <p>${escape(item.equipment)}${item.phone ? ' · ' + escape(item.phone) : ''}</p>
+          <p><strong>Próximo mantenimiento:</strong> ${escape(formatDate(item.dueDate))}</p>
+          <div class="client-actions"><button class="date-button" data-maintenance-done="${escape(item.id)}" type="button">Marcar realizado</button><button class="date-button" data-maintenance-calendar="${escape(item.id)}" type="button">Calendario</button><button class="delete-button" data-maintenance-remove="${escape(item.id)}" type="button">Quitar</button></div>
+        </article>`).join('') : empty('Sin recordatorios','Registra un mantenimiento y la app calculará el próximo a seis meses.')}</div>`;
+    }
+    function exportMaintenanceCalendar(item) {
+      const start = item.dueDate.replaceAll('-', '') + 'T130000Z';
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const calendarText = value => value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[,;]/g, '\\$&');
+      const title = calendarText('Mantenimiento de aire acondicionado · ' + item.client);
+      const event = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jonas Clima Pro//Mantenimiento//ES',
+        'BEGIN:VEVENT','UID:' + item.id + '-' + start + '@jonas-climapro','DTSTAMP:' + stamp,'DTSTART:' + start,
+        'SUMMARY:' + title,'DESCRIPTION:' + calendarText(item.equipment),
+        'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:' + title,'END:VALARM',
+        'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+      const url = URL.createObjectURL(new Blob([event], {type:'text/calendar;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'mantenimiento-' + item.dueDate + '.ics';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    let maintenanceNotificationRunning = false;
+    async function notifyDueMaintenance() {
+      if (maintenanceNotificationRunning || document.visibilityState === 'hidden' || globalThis.Notification?.permission !== 'granted') return;
+      const due = state.maintenanceReminders.filter(item => item.dueDate <= maintenanceToday() && item.notifiedFor !== item.dueDate);
+      if (!due.length) return;
+      maintenanceNotificationRunning = true;
+      try {
+        const registration = await navigator.serviceWorker?.getRegistration();
+        const message = 'Tienes ' + due.length + (due.length === 1 ? ' mantenimiento pendiente.' : ' mantenimientos pendientes.');
+        if (registration?.active) await registration.showNotification('Jonas Clima Pro', {body:message, tag:'jcp-maintenance'});
+        else new Notification('Jonas Clima Pro', {body:message, tag:'jcp-maintenance'});
+        for (const item of due) item.notifiedFor = item.dueDate;
+        persist();
+      } catch {
+        // The Agenda still displays the due reminders if browser notifications fail.
+      } finally {
+        maintenanceNotificationRunning = false;
+      }
+    }
+    function bindMaintenanceReminders() {
+      document.getElementById('addMaintenanceReminder').onclick = () => openModal('maintenance', {date:maintenanceToday()});
+      document.getElementById('enableMaintenanceNotices')?.addEventListener('click', async () => {
+        if (!globalThis.Notification) { toast('En este navegador puedes usar la opción Calendario.'); return; }
+        try {
+          const permission = await Notification.requestPermission();
+          toast(permission === 'granted' ? 'Avisos activados al abrir la app.' : 'Los recordatorios siguen en Agenda.');
+          if (permission === 'granted') await notifyDueMaintenance();
+        } catch { toast('Los recordatorios siguen en Agenda.'); }
+      });
+      document.querySelectorAll('[data-maintenance-done], [data-maintenance-calendar], [data-maintenance-remove]').forEach(button => {
+        button.onclick = () => {
+          const {maintenanceDone, maintenanceCalendar, maintenanceRemove} = button.dataset;
+          const item = state.maintenanceReminders.find(reminder => reminder.id === (maintenanceDone || maintenanceCalendar || maintenanceRemove));
+          if (!item) return;
+          if (maintenanceCalendar) { exportMaintenanceCalendar(item); return; }
+          if (maintenanceRemove) {
+            if (!confirm('¿Quitar este recordatorio?')) return;
+            state.maintenanceReminders = state.maintenanceReminders.filter(reminder => reminder !== item);
+          } else {
+            item.lastService = maintenanceToday();
+            item.dueDate = nextMaintenanceDate(item.lastService);
+          }
+          persist();
+          render();
+          if (maintenanceDone) toast('Próximo mantenimiento: ' + formatDate(item.dueDate));
+        };
+      });
+    }
     function renderAgenda() {
       const items = [...state.appointments, ...cloudOrders].sort((a,b)=>`${a.date||''} ${a.time}`.localeCompare(`${b.date||''} ${b.time}`));
       const slots=cloudAvailability.filter(slot=>slot.status==='available').sort((a,b)=>`${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
       content.innerHTML = `<section class="hero"><div class="eyebrow">AGENDA DE HOY</div><h1>${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</h1><p>${items.length} visitas programadas</p></section><div class="section-head"><h2>Mi disponibilidad</h2><button class="refresh-orders" id="addAvailabilityButton" type="button">+ Día y hora</button></div><div class="list">${slots.length?slots.map(slot=>`<article class="row-card"><span class="grow"><span class="name">${escape(formatDate(slot.date))}</span><span class="sub">Disponible a las ${escape(slot.time)}</span></span><button class="delete-button" data-delete-slot="${slot.id}" type="button">Quitar</button></article>`).join(''):empty('Sin horarios publicados','Agrega los días y horas que tus clientes podrán elegir.')}</div><div class="section-head"><h2>Próximas visitas</h2><button class="refresh-orders" id="refreshOrdersButton" type="button">↻ Actualizar pedidos</button></div><div class="list">${items.length ? items.map(a => `<article class="row-card"><button class="appointment-open" data-detail="appointment" data-id="${a.id}" type="button"><span class="time">${escape(a.time)}</span><span class="grow"><span class="name">${escape(a.client)}</span><span class="sub">${a.date?`${escape(formatDate(a.date))} · `:''}${escape(a.service)}${a.endTime?` · Reservado hasta ${escape(a.endTime)}`:''}</span></span></button><div class="appointment-actions">${a.clientId ? `<button class="date-button" data-invoice-order="${a.id}" type="button">Facturar</button>` : ''}<button class="status status-button ${a.status === 'Recibido' ? 'confirmed' : ''}" data-set-appointment-status="${a.id}" data-status="Recibido" type="button">Recibido</button><button class="status status-button ${a.status === 'Entregado' ? 'delivered' : ''}" data-set-appointment-status="${a.id}" data-status="Entregado" type="button">Entregado</button><button class="delete-button" data-delete-appointment="${a.id}" type="button">Eliminar</button></div></article>`).join('') : empty('No hay citas hoy','Añade la primera visita desde el botón azul.')}</div>`;
       bindDetails();
+      content.insertAdjacentHTML('beforeend', maintenanceReminderMarkup());
+      bindMaintenanceReminders();
       document.getElementById('refreshOrdersButton').addEventListener('click', () => refreshCloudOrders(true));
       document.getElementById('addAvailabilityButton').addEventListener('click', () => openModal('availability'));
       document.querySelectorAll('[data-delete-slot]').forEach(button=>button.addEventListener('click',()=>deleteAvailability(button.dataset.deleteSlot)));
@@ -513,6 +613,7 @@
     function showInvoicePreview(f){const currency=new Intl.NumberFormat('es-DO',{style:'currency',currency:'DOP'});const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];const body=document.getElementById('invoicePreviewBody');body.innerHTML=`<article class="invoice-card"><div class="invoice-business"><img src="jonas-clima-pro-logo.jpeg" alt="Jonas Clima Pro"><span class="invoice-number"><small>FACTURA</small><strong>${escape(f.number)}</strong></span></div><div class="invoice-meta" style="margin-top:14px"><span><small>CLIENTE</small><strong>${escape(f.client)}</strong><span>${escape(f.phone||'')}</span>${f.address?`<span>${escape(f.address)}</span>`:''}</span><span><small>FECHA</small><strong>${escape(f.date)}</strong>${f.ncf?`<span>NCF: ${escape(f.ncf)}</span>`:''}${f.dueDate?`<span>Vence: ${escape(f.dueDate)}</span>`:''}</span></div><div class="invoice-table"><div class="invoice-row head"><span>Concepto</span><span>Cant.</span><span>Precio</span><span>Importe</span></div>${lines.map(line=>`<div class="invoice-row"><span>${escape(line.description)}</span><span>${escape(line.quantity)}</span><span>${currency.format(Number(line.unitPrice)||0)}</span><span>${currency.format(lineCents(line)/100)}</span></div>`).join('')}</div><div class="invoice-totals"><span>Subtotal</span><strong>${currency.format(Number(f.subtotal??f.amount)||0)}</strong>${Number(f.discount)?`<span>Descuento</span><strong>− ${currency.format(Number(f.discount))}</strong>`:''}<span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${currency.format(Number(f.itbis)||0)}</strong><span class="grand">TOTAL</span><strong class="grand">${currency.format(Number(f.amount)||0)}</strong></div><p class="sub" style="margin-top:18px"><b>Método de pago:</b> ${escape(f.paymentMethod||'Pendiente')}<br><b>Estado:</b> ${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}${f.notes?`<br><b>Notas:</b> ${escape(f.notes)}`:''}</p></article>`;document.getElementById('invoicePreviewWrap').classList.add('show');document.getElementById('invoicePreviewWrap').setAttribute('aria-hidden','false');document.getElementById('printInvoicePreview').dataset.invoiceId=f.id;document.getElementById('pdfInvoicePreview').dataset.invoiceId=f.id}
     function closeInvoicePreview(){const wrap=document.getElementById('invoicePreviewWrap');wrap.classList.remove('show');wrap.setAttribute('aria-hidden','true')}
     const fields = {
+      maintenance: [['client','Cliente *','Nombre del cliente','text'],['phone','Teléfono','Número de contacto','tel'],['equipment','Aire acondicionado','Ej. Aire de la habitación','text'],['date','Fecha del mantenimiento *','Fecha del trabajo','date']],
       appointment: [['client','Cliente *','Nombre del cliente','text'],['date','Día *','Selecciona una fecha','date'],['time','Hora *','Ej. 10:30','time'],['service','Tipo de servicio *','Mantenimiento, reparación...','text']],
       availability: [['date','Día disponible *','Selecciona una fecha','date'],['time','Hora disponible *','Selecciona una hora','time']],
       session: [['email','Correo del administrador *','8298625380mr@gmail.com','email'],['password','Contraseña *','Tu contraseña segura','password']],
@@ -522,15 +623,16 @@
       claim: [['client','Cliente *','Nombre del cliente','text'],['subject','Asunto *','Ej. Incidencia con la instalación','text'],['description','Detalle *','Describe la reclamación','textarea']]
     };
     function openModal(type, preset = {}) {
-      modalType = type; modalPreset = preset; const titles = {appointment:'Nueva cita',availability:'Publicar disponibilidad',client:'Nuevo cliente',diagnostic:'Nuevo diagnóstico',invoice:preset.editInvoiceId?'Editar factura':'Crear factura',claim:'Nueva reclamación',session:'Conectar agenda'}; document.getElementById('modalTitle').textContent = titles[type];
+      modalType = type; modalPreset = preset; const titles = {maintenance:'Registrar mantenimiento',appointment:'Nueva cita',availability:'Publicar disponibilidad',client:'Nuevo cliente',diagnostic:'Nuevo diagnóstico',invoice:preset.editInvoiceId?'Editar factura':'Crear factura',claim:'Nueva reclamación',session:'Conectar agenda'}; document.getElementById('modalTitle').textContent = titles[type];
       form.innerHTML = fields[type].map(([name,label,placeholder,input]) => `<div class="field"><label for="${name}">${label}</label>${input === 'textarea' ? `<textarea id="${name}" name="${name}" placeholder="${placeholder}"${name === 'discount' ? ' min="0" step="0.01"' : ''}></textarea>` : `<input id="${name}" name="${name}" type="${input}" placeholder="${placeholder}"${name === 'discount' ? ' min="0" step="0.01"' : ''}>`}</div>`).join('') + (type === 'session' ? '<button class="action-button secondary" id="resetPasswordButton" type="button">Olvidé mi contraseña</button>' : '');
       Object.entries(preset).forEach(([name,value]) => { const input=form.elements.namedItem(name); if(input) input.value=value || ''; });
       if (type === 'invoice') {
         invoiceDraftLines=(preset.lines||[{description:'',quantity:1,unitPrice:0}]).map(item=>({...item}));
-        form.insertAdjacentHTML('beforeend','<div class="field"><label>Agregar servicio del catálogo</label><select id="invoiceServiceSelect"><option value="">Selecciona un servicio…</option>'+invoiceCatalogOptions()+'</select><details><summary>Editar precios del catálogo</summary><div class="field"><label for="catalogPriceService">Servicio</label><select id="catalogPriceService"><option value="">Selecciona un servicio…</option>'+invoiceCatalogOptions()+'</select></div><div class="field"><label for="catalogFixedPrice">Precio fijo (RD$)</label><input id="catalogFixedPrice" inputmode="decimal" placeholder="Precio unitario" disabled></div><button type="button" id="saveCatalogPrice" class="action-button secondary" disabled>Guardar precio</button><button type="button" id="resetCatalogPrice" class="action-button secondary" disabled>Restaurar precio original</button><p id="catalogPriceStatus" class="catalog-price-status" role="status"></p></details></div><div class="field"><label>Servicios y materiales *</label><div id="invoiceLines"></div><button class="action-button secondary" id="addInvoiceLine" type="button">+ Agregar concepto manual</button></div><label class="checkbox-field"><input id="applyItbis" name="applyItbis" type="checkbox"> Aplicar ITBIS (18%)</label><div class="invoice-summary" id="invoiceSummary"></div>');
+        form.insertAdjacentHTML('beforeend','<div class="field"><label>Agregar servicio del catálogo</label><select id="invoiceServiceSelect"><option value="">Selecciona un servicio…</option>'+invoiceCatalogOptions()+'</select><details><summary>Editar precios del catálogo</summary><div class="field"><label for="catalogPriceService">Servicio</label><select id="catalogPriceService"><option value="">Selecciona un servicio…</option>'+invoiceCatalogOptions()+'</select></div><div class="field"><label for="catalogFixedPrice">Precio fijo (RD$)</label><input id="catalogFixedPrice" inputmode="decimal" placeholder="Precio unitario" disabled></div><button type="button" id="saveCatalogPrice" class="action-button secondary" disabled>Guardar precio</button><button type="button" id="resetCatalogPrice" class="action-button secondary" disabled>Restaurar precio original</button><p id="catalogPriceStatus" class="catalog-price-status" role="status"></p></details></div><div class="field"><label>Servicios y materiales *</label><div id="invoiceLines"></div><button class="action-button secondary" id="addInvoiceLine" type="button">+ Agregar concepto manual</button></div><label class="checkbox-field"><input id="applyItbis" name="applyItbis" type="checkbox"> Aplicar ITBIS (18%)</label><label class="checkbox-field"><input id="invoiceMaintenanceReminder" name="maintenanceReminder" type="checkbox"> Recordar mantenimiento en 6 meses</label><div class="invoice-summary" id="invoiceSummary"></div>');
         document.getElementById('addInvoiceLine').addEventListener('click',()=>{invoiceDraftLines.push({description:'',quantity:1,unitPrice:0});renderInvoiceLines()});
         document.getElementById('invoiceServiceSelect').addEventListener('change',event=>{const selected=event.target.value;if(selected==='')return;const service=invoiceServiceCatalog[Number(selected)];if(service){const line={description:service.name,quantity:1,unitPrice:invoiceCatalogPrice(service) ?? ''};const blank=invoiceDraftLines.findIndex(item=>!item.description.trim() && Number(item.unitPrice)===0);if(blank<0)invoiceDraftLines.push(line);else invoiceDraftLines[blank]=line;renderInvoiceLines()}event.target.value='';});
         bindInvoiceCatalogPrices();
+        document.getElementById('invoiceMaintenanceReminder').addEventListener('change', event => {event.target.dataset.manual = 'true';});
         document.getElementById('applyItbis').checked=!!preset.applyItbis;
         document.getElementById('applyItbis').addEventListener('change',updateInvoiceSummary);
         renderInvoiceLines();
@@ -550,7 +652,12 @@
       const itbis = Math.round(taxable * itbisRate / 100);
       return {subtotal: subtotal / 100, discount: discount / 100, itbisRate, itbis: itbis / 100, total: (taxable + itbis) / 100};
     }
-    function updateInvoiceSummary(){const box=document.getElementById('invoiceSummary');if(!box)return;const t=invoiceTotals(invoiceDraftLines.filter(line=>String(line.description||'').trim()));const money=value=>Number(value||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'});box.innerHTML=`Subtotal <strong>${money(t.subtotal)}</strong><br>Descuento <strong>− ${money(t.discount)}</strong><br>ITBIS (${t.itbisRate}%) <strong>${money(t.itbis)}</strong><br>Total <strong>${money(t.total)}</strong>`}
+    function updateInvoiceSummary(){
+      const reminder = document.getElementById('invoiceMaintenanceReminder');
+      if (reminder && !modalPreset.editInvoiceId && !reminder.dataset.manual) {
+        reminder.checked = invoiceDraftLines.some(item => /mantenimiento preventivo|limpieza profunda|mantenimiento.{0,35}\baire|aire.{0,35}\bmantenimiento/i.test(item.description || ''));
+      }
+      const box=document.getElementById('invoiceSummary');if(!box)return;const t=invoiceTotals(invoiceDraftLines.filter(line=>String(line.description||'').trim()));const money=value=>Number(value||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'});box.innerHTML=`Subtotal <strong>${money(t.subtotal)}</strong><br>Descuento <strong>− ${money(t.discount)}</strong><br>ITBIS (${t.itbisRate}%) <strong>${money(t.itbis)}</strong><br>Total <strong>${money(t.total)}</strong>`}
     const invoiceServiceCatalog = [
       {name:'Instalación básica',price:2500},
       {name:'Instalación moderna',price:3000},
@@ -722,6 +829,18 @@
     function closeModal() { modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); modalType=null; }
     async function save() {
       const data = Object.fromEntries(new FormData(form));
+      if (modalType === 'maintenance') {
+        if (!data.client?.trim() || !data.date || data.date > maintenanceToday()) {
+          toast('Escribe el cliente y una fecha de mantenimiento que ya haya ocurrido.');
+          return;
+        }
+        addMaintenanceReminder(data);
+        persist();
+        closeModal();
+        render();
+        toast('Recordatorio programado a seis meses');
+        return;
+      }
       if (modalType === 'session') {
         if (!data.email || !data.password) { toast('Escribe tu correo y contraseña'); return; }
         try {
@@ -758,16 +877,25 @@
         const concept=lines.map(item=>item.description).join(' + ');
         const invoice = {id:modalPreset.editInvoiceId||id,number:modalPreset.number||`F-${new Date().getFullYear()}-${String(state.invoices.length + cloudInvoices.length + 1).padStart(3,'0')}`,client:data.client,phone:data.phone || modalPreset.phone || '',address:data.address||'',ncf:data.ncf||'',dueDate:data.dueDate||'',paymentMethod:data.paymentMethod||'Pendiente',notes:data.notes||'',items:lines,concept,subtotal:totals.subtotal,discount:totals.discount,itbisRate:totals.itbisRate,itbis:totals.itbis,amount:totals.total,status:modalPreset.status||'Pendiente',date:modalPreset.date||new Date().toLocaleDateString('es-DO')};
         if(modalPreset.editInvoiceId){if(modalPreset.remoteId&&window.jonasCloud&&cloudUser){try{const updated={...invoice,clientId:modalPreset.clientId||'',orderId:modalPreset.orderId||'',updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()};delete updated.id;await jonasCloud.db.collection('invoices').doc(modalPreset.remoteId).update(updated);closeModal();toast('Factura actualizada y sincronizada');return}catch{toast('No se pudo actualizar la factura');return}}const index=state.invoices.findIndex(item=>item.id===modalPreset.editInvoiceId);if(index>=0)state.invoices[index]=invoice;persist();closeModal();render();toast('Factura actualizada');return}
+        const scheduleMaintenance = () => {
+          if (!data.maintenanceReminder) return;
+          const equipment = lines.find(item => /aire acondicionado/i.test(item.description))?.description;
+          addMaintenanceReminder({client:invoice.client, phone:invoice.phone, equipment, date:maintenanceToday()});
+        };
         if (modalPreset.clientId && window.jonasCloud && cloudUser) {
           try { const invoiceData = {...invoice};
             delete invoiceData.id;
-            await jonasCloud.db.collection('invoices').add({...invoiceData,clientId:modalPreset.clientId,orderId:modalPreset.orderId || '',createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()}); closeModal(); render(); toast('Factura enviada al cliente'); return; }
+            await jonasCloud.db.collection('invoices').add({...invoiceData,clientId:modalPreset.clientId,orderId:modalPreset.orderId || '',createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()});
+            scheduleMaintenance();
+            if (data.maintenanceReminder) persist();
+            closeModal(); render(); toast(data.maintenanceReminder ? 'Factura enviada y recordatorio programado' : 'Factura enviada al cliente'); return; }
           catch { toast('No se pudo sincronizar la factura'); return; }
         }
         state.invoices.unshift(invoice);
+        scheduleMaintenance();
       }
       if (modalType === 'claim') state.claims.unshift({id,...data,status:'Pendiente',date:'Hoy'});
-      persist(); closeModal(); render(); toast(modalType === 'client' ? 'Cliente añadido' : modalType === 'appointment' ? 'Cita agendada' : modalType === 'diagnostic' ? 'Diagnóstico guardado' : modalType === 'invoice' ? 'Factura creada' : 'Reclamación registrada');
+      persist(); closeModal(); render(); toast(modalType === 'client' ? 'Cliente añadido' : modalType === 'appointment' ? 'Cita agendada' : modalType === 'diagnostic' ? 'Diagnóstico guardado' : modalType === 'invoice' ? (data.maintenanceReminder ? 'Factura creada y recordatorio programado' : 'Factura creada') : 'Reclamación registrada');
     }
     let toastTimer; function toast(message) { const el=document.getElementById('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
     document.querySelectorAll('.tab[data-tab]').forEach(button => button.addEventListener('click',()=>{ activeTab=button.dataset.tab; render(); }));
@@ -823,7 +951,21 @@
       stopCloudAvailability = jonasCloud.db.collection('availability').onSnapshot(snapshot=>{cloudAvailability=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));if(activeTab==='agenda')render();},()=>{cloudAvailability=[];if(activeTab==='agenda')render();});
     }
     if (window.jonasCloud) jonasCloud.auth.onAuthStateChanged(user => { cloudUser = user; if (user) { startCloudOrders(); startCloudInvoices(); startCloudClaims(); startCloudAvailability(); } else { stopCloudOrders?.(); stopCloudOrders=null; cloudOrders=[]; stopCloudInvoices?.(); stopCloudInvoices=null; cloudInvoices=[]; stopCloudClaims?.(); stopCloudClaims=null; cloudClaims=[]; stopCloudAvailability?.(); stopCloudAvailability=null; cloudAvailability=[]; } if (activeTab === 'settings' || activeTab === 'agenda' || activeTab === 'invoices' || activeTab === 'claims') render(); });
-    window.addEventListener('focus', () => refreshCloudOrders(false));
+    window.addEventListener('focus', () => { refreshCloudOrders(false); notifyDueMaintenance(); });
+    window.addEventListener('load', notifyDueMaintenance);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && activeTab === 'agenda') render();
+      notifyDueMaintenance();
+    });
+    let lastReminderDate = maintenanceToday();
+    setInterval(() => {
+      const today = maintenanceToday();
+      if (today !== lastReminderDate && !document.hidden) {
+        lastReminderDate = today;
+        if (activeTab === 'agenda') render();
+      }
+      notifyDueMaintenance();
+    }, 60000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshCloudOrders(false); });
     async function updateApplication(){const button=document.getElementById('updateAppButton');button.disabled=true;button.textContent='Buscando actualización…';try{if('serviceWorker'in navigator){const registrations=await navigator.serviceWorker.getRegistrations();await Promise.all(registrations.map(registration=>registration.update()))}if('caches'in window){const names=await caches.keys();await Promise.all(names.map(name=>caches.delete(name)))}button.textContent='Actualización lista';const url=new URL(location.href);url.searchParams.set('actualizado',Date.now());location.replace(url.toString())}catch{button.disabled=false;button.textContent='↻ Actualizar app';toast('No se pudo actualizar. Revisa tu conexión')}}
     document.getElementById('updateAppButton').addEventListener('click',updateApplication);
