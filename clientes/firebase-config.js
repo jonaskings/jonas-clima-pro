@@ -16,5 +16,22 @@
     console.error('Proyecto Firebase incorrecto');
     return;
   }
-  window.jonasCloud = { auth: app.auth(), db: app.firestore(), firebase };
+  // Keep the customer session separate from the administrator session at '/'.
+  const portal = firebase.apps.find(item => item.name === 'jonas-clientes') || firebase.initializeApp(firebaseConfig, 'jonas-clientes');
+  const auth = portal.auth();
+  const firstUser = instance => new Promise(resolve => {
+    const unsubscribe = instance.onAuthStateChanged(user => { unsubscribe(); resolve(user); });
+  });
+  const ready = Promise.all([firstUser(auth), firstUser(app.auth())]).then(async ([current, legacy]) => {
+    let migrated = false;
+    try { migrated = localStorage.getItem('jonas-clima-clientes-migrated-auth') === 'yes'; } catch {}
+    if (current || migrated || !legacy?.isAnonymous) return;
+    try {
+      await auth.updateCurrentUser(legacy);
+      try { localStorage.setItem('jonas-clima-clientes-migrated-auth', 'yes'); } catch {}
+    } catch (error) {
+      console.error('No se pudo recuperar el acceso anterior del portal', error.code);
+    }
+  });
+  window.jonasCloud = {auth, db:portal.firestore(), firebase, ready};
 })();
