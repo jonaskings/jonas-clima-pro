@@ -51,6 +51,22 @@
       .appointment-actions { grid-column:1 / -1; width:100%; justify-content:space-between; }
       .fab { right:16px; max-width:calc(100vw - 32px); }
     }
+    @media (max-width:600px), (pointer:coarse) {
+      html, body { overflow-x:clip; overscroll-behavior-x:none; touch-action:pan-y; }
+      .app { width:100%; }
+      .list { grid-template-columns:minmax(0,1fr); }
+      .modal { min-width:0; overflow-x:hidden; touch-action:pan-y; }
+      .field, .field input, .field textarea, .field select { min-width:0; }
+      .field input, .field textarea, .field select { font-size:max(16px,1em); }
+      .field select { width:100%; min-height:47px; padding:8px; border:1px solid var(--line); border-radius:10px; background:white; color:var(--ink); }
+      .invoice-line-grid, .invoice-meta, .invoice-totals { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .invoice-card { min-width:0; overflow-wrap:anywhere; }
+      .invoice-business > span { min-width:0; }
+      .invoice-table { display:block; }
+      .invoice-row { grid-template-columns:minmax(0,1.4fr) minmax(0,.5fr) repeat(2,minmax(0,1fr)); }
+      .invoice-actions { flex-wrap:wrap; }
+      .toast { max-width:calc(100% - 24px); white-space:normal; overflow-wrap:anywhere; }
+    }
     @media (min-width:521px) { .fab { right:calc(50% - 240px); } }
   </style>
 </head>
