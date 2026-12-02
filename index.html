@@ -82,6 +82,19 @@
     #invoiceServiceSelect + details summary { color:var(--blue); font-weight:750; cursor:pointer; padding:8px 0; }
     .catalog-price-status { margin:4px 0; color:var(--muted); font-size:13px; }
     .catalog-price-status:empty { display:none; }
+    .record-detail { width:min(430px,calc(100% - 28px)); max-height:85dvh; padding:0; border:0; border-radius:22px; color:#102a43; background:#fff; box-shadow:0 22px 66px #06192355; overflow:auto; }
+    .record-detail::backdrop { background:#061923a8; }
+    .record-detail-header { background:linear-gradient(135deg,#102a43,#0b607c); color:white; padding:21px 22px; overflow-wrap:anywhere; }
+    .record-detail-header p { margin:0 0 5px; color:#d5f4fa; font-size:13px; font-weight:700; }
+    .record-detail-header h2 { margin:0; font-size:23px; line-height:1.2; }
+    .record-detail-body { padding:14px 20px 6px; }
+    .record-detail-state { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px; padding:8px 12px; border-radius:10px; background:#eef6fa; font-size:14px; }
+    .record-detail-body dl { margin:0; }
+    .record-detail-body dl > div { padding:9px 0; border-bottom:1px solid #e1ebf1; }
+    .record-detail-body dt { color:#486581; font-size:12px; font-weight:750; }
+    .record-detail-body dd { margin:3px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .record-detail-footer { padding:12px 20px 18px; background:#fff; }
+    .record-detail-footer button { width:100%; min-height:44px; border:0; border-radius:10px; background:#0b647d; color:white; font-weight:750; }
   </style>
 </head>
 <body>
@@ -106,6 +119,11 @@
     </section>
   </div>
   <div class="modal-wrap" id="invoicePreviewWrap" aria-hidden="true"><section class="modal invoice-preview" role="dialog" aria-modal="true" aria-labelledby="invoicePreviewTitle"><header class="modal-head"><button class="text-btn" id="closeInvoicePreview" type="button">Cerrar</button><h3 id="invoicePreviewTitle">Factura</h3><div class="invoice-preview-actions"><button class="text-btn save" id="printInvoicePreview" type="button">Imprimir</button><button class="text-btn save" id="pdfInvoicePreview" type="button">PDF</button></div></header><div id="invoicePreviewBody" class="form"></div></section></div>
+  <dialog id="recordDetailDialog" class="record-detail" aria-labelledby="recordDetailTitle">
+    <header class="record-detail-header"><p id="recordDetailKind"></p><h2 id="recordDetailTitle"></h2></header>
+    <div id="recordDetailFields" class="record-detail-body"></div>
+    <form method="dialog" class="record-detail-footer"><button type="submit" autofocus>Cerrar</button></form>
+  </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -603,12 +621,29 @@
     function bindDetails() { document.querySelectorAll('[data-detail]').forEach(el => el.addEventListener('click', () => showDetail(el.dataset.detail, el.dataset.id))); }
     function showDetail(kind, id) {
       const collection = kind === 'appointment' ? [...state.appointments, ...cloudOrders] : kind === 'invoice' ? [...cloudInvoices, ...state.invoices] : kind === 'claim' ? [...cloudClaims, ...state.claims] : state[kind === 'client' ? 'clients' : 'diagnostics'];
-      const item = collection.find(i => i.id === id);
+      const item = collection.find(entry => entry.id === id);
       if (!item) return;
       if (kind === 'invoice') { showInvoicePreview(item); return; }
-      const invoiceLines=(item.items||[]).map(line=>`${line.description}: ${line.quantity} × ${Number(line.unitPrice||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}`).join('\n');
-      const details = kind === 'appointment' ? `${item.service} · ${item.time}${item.endTime?` a ${item.endTime}`:''}\nEstado: ${item.status}${item.phone ? `\nTeléfono: ${item.phone}` : ''}${item.equipmentBtu ? `\nBTU del aire: ${item.equipmentBtu}` : ''}${item.equipmentVoltage ? `\nVoltaje del aire: ${item.equipmentVoltage}` : ''}${item.address ? `\n\nDirección: ${item.address}\nVivienda: ${item.housingType || 'No especificada'}${item.propertyLevel ? `\nNivel: ${item.propertyLevel}` : ''}${item.housingDetails ? `\nDetalles: ${item.housingDetails}` : ''}` : ''}` : kind === 'client' ? `${item.phone}\n${item.address || 'Dirección no registrada'}\nEquipo: ${item.equipment || 'Sin registrar'}` : kind === 'diagnostic' ? `${item.equipment || 'Equipo no indicado'}\n\n${item.result}` : kind === 'invoice' ? `${item.number}${item.ncf?`\nNCF: ${item.ncf}`:''}\n\n${invoiceLines||item.concept}\n\nSubtotal: ${Number(item.subtotal ?? item.amount ?? 0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}\nDescuento: ${Number(item.discount||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}\nITBIS (${Number(item.itbisRate||0)}%): ${Number(item.itbis||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}\nTotal: ${Number(item.amount||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}\nMétodo de pago: ${item.paymentMethod||'Pendiente'}${item.dueDate?`\nVence: ${item.dueDate}`:''}${item.notes?`\n\nNotas: ${item.notes}`:''}\nEstado: ${item.status}` : `${item.subject}\n\n${item.description}\n\nEstado: ${item.status}`;
-      alert(`${item.client || item.name}\n\n${details}`);
+
+      const labels = {appointment:'Detalle de la cita', client:'Ficha del cliente', diagnostic:'Diagnóstico', claim:'Reclamación'};
+      const rows = {
+        appointment: [
+          ['Servicio', item.service], ['Fecha', /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') ? formatDate(item.date) : item.date],
+          ['Hora', item.endTime ? item.time + ' a ' + item.endTime : item.time], ['Teléfono', item.phone],
+          ['Capacidad del aire', item.equipmentBtu], ['Voltaje', item.equipmentVoltage], ['Dirección', item.address],
+          ['Vivienda', item.housingType], ['Nivel', item.propertyLevel], ['Detalles', item.housingDetails]
+        ],
+        client: [['Teléfono', item.phone], ['Dirección', item.address], ['Equipo', item.equipment]],
+        diagnostic: [['Equipo', item.equipment], ['Resultado', item.result]],
+        claim: [['Asunto', item.subject], ['Descripción', item.description]]
+      }[kind];
+      const status = ['appointment','claim'].includes(kind) ? item.status : '';
+      document.getElementById('recordDetailKind').textContent = labels[kind];
+      document.getElementById('recordDetailTitle').textContent = item.client || item.name || labels[kind];
+      document.getElementById('recordDetailFields').innerHTML =
+        (status ? `<p class="record-detail-state"><span>Estado</span><strong class="status ${status === 'Recibido' ? 'confirmed' : status === 'Entregado' ? 'delivered' : ''}">${escape(status)}</strong></p>` : '') +
+        `<dl>${rows.filter(([,value]) => String(value ?? '').trim()).map(([label,value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+      document.getElementById('recordDetailDialog').showModal();
     }
     function showInvoicePreview(f){const currency=new Intl.NumberFormat('es-DO',{style:'currency',currency:'DOP'});const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];const body=document.getElementById('invoicePreviewBody');body.innerHTML=`<article class="invoice-card"><div class="invoice-business"><img src="jonas-clima-pro-logo.jpeg" alt="Jonas Clima Pro"><span class="invoice-number"><small>FACTURA</small><strong>${escape(f.number)}</strong></span></div><div class="invoice-meta" style="margin-top:14px"><span><small>CLIENTE</small><strong>${escape(f.client)}</strong><span>${escape(f.phone||'')}</span>${f.address?`<span>${escape(f.address)}</span>`:''}</span><span><small>FECHA</small><strong>${escape(f.date)}</strong>${f.ncf?`<span>NCF: ${escape(f.ncf)}</span>`:''}${f.dueDate?`<span>Vence: ${escape(f.dueDate)}</span>`:''}</span></div><div class="invoice-table"><div class="invoice-row head"><span>Concepto</span><span>Cant.</span><span>Precio</span><span>Importe</span></div>${lines.map(line=>`<div class="invoice-row"><span>${escape(line.description)}</span><span>${escape(line.quantity)}</span><span>${currency.format(Number(line.unitPrice)||0)}</span><span>${currency.format(lineCents(line)/100)}</span></div>`).join('')}</div><div class="invoice-totals"><span>Subtotal</span><strong>${currency.format(Number(f.subtotal??f.amount)||0)}</strong>${Number(f.discount)?`<span>Descuento</span><strong>− ${currency.format(Number(f.discount))}</strong>`:''}<span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${currency.format(Number(f.itbis)||0)}</strong><span class="grand">TOTAL</span><strong class="grand">${currency.format(Number(f.amount)||0)}</strong></div><p class="sub" style="margin-top:18px"><b>Método de pago:</b> ${escape(f.paymentMethod||'Pendiente')}<br><b>Estado:</b> ${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}${f.notes?`<br><b>Notas:</b> ${escape(f.notes)}`:''}</p></article>`;document.getElementById('invoicePreviewWrap').classList.add('show');document.getElementById('invoicePreviewWrap').setAttribute('aria-hidden','false');document.getElementById('printInvoicePreview').dataset.invoiceId=f.id;document.getElementById('pdfInvoicePreview').dataset.invoiceId=f.id}
     function closeInvoicePreview(){const wrap=document.getElementById('invoicePreviewWrap');wrap.classList.remove('show');wrap.setAttribute('aria-hidden','true')}
