@@ -164,7 +164,120 @@
     const content = document.getElementById('content'); const form = document.getElementById('form'); const modal = document.getElementById('modalWrap');
     const escape = (v) => String(v || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
     const formatDate = (value) => value ? new Date(`${value}T00:00:00`).toLocaleDateString('es-DO',{day:'numeric',month:'short',year:'numeric'}) : '';
-    const persist = () => localStorage.setItem('jonas-clima-pro', JSON.stringify(state));
+    const privateSyncAdminUid = 'rDv8pFBrO7Q3o57AU7W3LxgMxxw2';
+    const privateRecordGroups = ['clients','appointments','diagnostics','invoices','claims','maintenanceReminders'];
+    const privateSyncField = 'deviceRecordsV1';
+    state.privateSync ??= {initialized:false, pending:{}};
+    let privateSyncRunning = false;
+    let privateSyncRequested = false;
+    let privateSyncStatus = 'Conecta la agenda para sincronizar tus registros.';
+    let privateRecordBaseline;
+
+    function privateRecords() {
+      const records = {};
+      for (const group of privateRecordGroups) {
+        for (const item of state[group] || []) {
+          const sample = defaults[group]?.find(entry => entry.id === item.id);
+          const normalizedSample = sample?.status === 'Confirmada' && group === 'appointments' ? {...sample, status:'Recibido'} : sample;
+          if (normalizedSample && JSON.stringify(item) === JSON.stringify(normalizedSample)) continue;
+          const record = copy(item);
+          if (group === 'maintenanceReminders') delete record.notifiedFor;
+          records[group + ':' + item.id] = record;
+        }
+      }
+      for (const [name, price] of Object.entries(readInvoiceCatalogPrices())) {
+        if (typeof price === 'number' && Number.isFinite(price) && price >= 0) records['price:' + name] = price;
+      }
+      return records;
+    }
+    function persist() {
+      const current = privateRecords();
+      if (state.privateSync.initialized) {
+        const pending = state.privateSync.pending;
+        for (const key of new Set([...Object.keys(privateRecordBaseline), ...Object.keys(current)])) {
+          if (JSON.stringify(privateRecordBaseline[key]) !== JSON.stringify(current[key])) {
+            pending[key] = {value:current[key] ?? null};
+          }
+        }
+      }
+      localStorage.setItem('jonas-clima-pro', JSON.stringify(state));
+      privateRecordBaseline = current;
+      if (Object.keys(state.privateSync.pending).length) syncPrivateRecords();
+    }
+    function showPrivateSyncStatus(message) {
+      privateSyncStatus = message;
+      const status = document.getElementById('privateSyncStatus');
+      if (status) status.textContent = message;
+    }
+    function applyPrivateRecords(remote) {
+      const visible = {...remote};
+      for (const [key, operation] of Object.entries(state.privateSync.pending)) {
+        if (!operation.insertOnly || !Object.hasOwn(visible,key)) visible[key] = operation.value;
+      }
+      const grouped = Object.fromEntries(privateRecordGroups.map(group => [group, []]));
+      const prices = Object.create(null);
+      const notified = new Map(state.maintenanceReminders.map(item => [item.id, item.notifiedFor]));
+      for (const [key, value] of Object.entries(visible)) {
+        if (value === null) continue;
+        const separator = key.indexOf(':');
+        const group = key.slice(0, separator);
+        const id = key.slice(separator + 1);
+        if (group === 'price' && typeof value === 'number') {
+          prices[id] = value;
+        } else if (Object.hasOwn(grouped, group) && value && typeof value === 'object' && String(value.id) === id) {
+          grouped[group].push(group === 'maintenanceReminders' && notified.get(id) ? {...value, notifiedFor:notified.get(id)} : value);
+        }
+      }
+      for (const group of privateRecordGroups) {
+        grouped[group].sort((a,b) => Number(b.id) - Number(a.id) || 0);
+      }
+      localStorage.setItem(invoiceCatalogStorageKey, JSON.stringify(prices));
+      const next = {...state, ...grouped};
+      localStorage.setItem('jonas-clima-pro', JSON.stringify(next));
+      state = next;
+      privateRecordBaseline = privateRecords();
+    }
+    async function syncPrivateRecords() {
+      const uid = cloudUser?.uid;
+      if (uid !== privateSyncAdminUid) return;
+      if (privateSyncRunning) { privateSyncRequested = true; return; }
+      privateSyncRunning = true;
+      privateSyncRequested = false;
+      const sync = state.privateSync;
+      try {
+        if (!sync.initialized) {
+          for (const [key,value] of Object.entries(privateRecords())) sync.pending[key] = {value,insertOnly:true};
+          sync.initialized = true;
+          localStorage.setItem('jonas-clima-pro', JSON.stringify(state));
+        }
+        const changes = Object.entries(sync.pending);
+        const ref = jonasCloud.db.collection('jcpPrivate').doc(uid);
+        const result = await jonasCloud.db.runTransaction(async transaction => {
+          const snapshot = await transaction.get(ref);
+          const previous = snapshot.data()?.[privateSyncField] || {};
+          const records = {...previous};
+          for (const [key, operation] of changes) {
+            if (!operation.insertOnly || !Object.hasOwn(records,key)) records[key] = operation.value;
+          }
+          if (changes.length) transaction.set(ref, {[privateSyncField]:records}, {mergeFields:[privateSyncField]});
+          return records;
+        });
+        if (cloudUser?.uid !== uid) return;
+        for (const [key,operation] of changes) {
+          if (sync.pending[key] === operation) delete sync.pending[key];
+        }
+        applyPrivateRecords(result);
+        showPrivateSyncStatus('Facturas, clientes, agenda y precios sincronizados.');
+        if (!modalType) render();
+        notifyDueMaintenance();
+      } catch {
+        if (cloudUser?.uid === uid) showPrivateSyncStatus('Sincronización pendiente. Los cambios se conservan en este navegador.');
+      } finally {
+        privateSyncRunning = false;
+        if (privateSyncRequested && cloudUser?.uid === uid) syncPrivateRecords();
+      }
+    }
+
     const themes = {
       azul: { ink:'#102a43', blue:'#0e7490', mint:'#26c6a2', paper:'#f5f7fa' },
       turquesa: { ink:'#134e4a', blue:'#0f766e', mint:'#5eead4', paper:'#f0fdfa' },
@@ -609,7 +722,7 @@
     async function toggleClaim(id){const remote=cloudClaims.find(item=>item.id===id);if(remote&&window.jonasCloud){const status=remote.status==='Resuelta'?'Pendiente':'Resuelta';try{await jonasCloud.db.collection('claims').doc(remote.remoteId).update({status,updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()});toast(`Reclamación ${status.toLowerCase()}`)}catch{toast('No se pudo actualizar la reclamación')}return}const claim=state.claims.find(item=>item.id===id);if(!claim)return;claim.status=claim.status==='Resuelta'?'Pendiente':'Resuelta';persist();render();toast(`Reclamación ${claim.status.toLowerCase()}`)}
     async function deleteClaim(id){const remote=cloudClaims.find(item=>item.id===id);if(remote&&window.jonasCloud){if(!confirm(`¿Eliminar la reclamación de ${remote.client}?`))return;try{await jonasCloud.db.collection('claims').doc(remote.remoteId).delete();toast('Reclamación eliminada')}catch{toast('No se pudo eliminar la reclamación')}return}const claim=state.claims.find(item=>item.id===id);if(!claim||!confirm(`¿Eliminar la reclamación de ${claim.client}?`))return;state.claims=state.claims.filter(item=>item.id!==id);persist();render();toast('Reclamación eliminada')}
     function renderSettings() {
-      const session = cloudUser ? `<strong>Conectado como ${escape(cloudUser.email || 'administrador')}</strong><p>Los pedidos de clientes se actualizan automáticamente en la agenda.</p><button class="action-button secondary" id="signOutButton" type="button">Cerrar sesión</button>` : `<strong>Conexión privada</strong><p>Inicia sesión con el correo del administrador para recibir pedidos de clientes en tiempo real.</p><button class="action-button" id="signInButton" type="button">Conectar agenda</button>`;
+      const session = cloudUser ? `<strong>Conectado como ${escape(cloudUser.email || 'administrador')}</strong><p>Los pedidos de clientes se actualizan automáticamente en la agenda.</p><p id="privateSyncStatus" role="status">${escape(privateSyncStatus)}</p><button class="action-button secondary" id="signOutButton" type="button">Cerrar sesión</button>` : `<strong>Conexión privada</strong><p>Inicia sesión con el correo del administrador para recibir pedidos de clientes en tiempo real.</p><button class="action-button" id="signInButton" type="button">Conectar agenda</button>`;
       content.innerHTML = `${heading('Configuración','Personaliza la aplicación')}<div class="list"><section class="settings-card"><h3>Conexión segura</h3>${session}</section><section class="settings-card"><h3>Temas</h3><p>Elige el color principal de la aplicación.</p><div class="theme-grid"><button class="theme-option ${state.settings.theme === 'azul' ? 'active' : ''}" data-theme="azul" type="button"><span class="theme-dot" style="background:#0e7490"></span>Azul</button><button class="theme-option ${state.settings.theme === 'turquesa' ? 'active' : ''}" data-theme="turquesa" type="button"><span class="theme-dot" style="background:#0f766e"></span>Turquesa</button><button class="theme-option ${state.settings.theme === 'noche' ? 'active' : ''}" data-theme="noche" type="button"><span class="theme-dot" style="background:#4338ca"></span>Noche</button><button class="theme-option ${state.settings.theme === 'verde' ? 'active' : ''}" data-theme="verde" type="button"><span class="theme-dot" style="background:#15803d"></span>Verde</button><button class="theme-option ${state.settings.theme === 'morado' ? 'active' : ''}" data-theme="morado" type="button"><span class="theme-dot" style="background:#7e22ce"></span>Morado</button><button class="theme-option ${state.settings.theme === 'coral' ? 'active' : ''}" data-theme="coral" type="button"><span class="theme-dot" style="background:#c2410c"></span>Coral</button><button class="theme-option ${state.settings.theme === 'negro' ? 'active' : ''}" data-theme="negro" type="button"><span class="theme-dot" style="background:#000"></span>Negro</button><button class="theme-option ${state.settings.theme === 'blanco' ? 'active' : ''}" data-theme="blanco" type="button"><span class="theme-dot" style="background:#fff;border:1px solid #cbd5e1"></span>Blanco</button></div></section><section class="settings-card"><h3>Fondo de pantalla</h3><p>Cambia el fondo que rodea la aplicación.</p><div class="theme-grid"><button class="theme-option ${state.settings.background === 'claro' ? 'active' : ''}" data-background="claro" type="button"><span class="theme-dot" style="background:#dbe8ef"></span>Claro</button><button class="theme-option ${state.settings.background === 'hielo' ? 'active' : ''}" data-background="hielo" type="button"><span class="theme-dot" style="background:#c4e8f5"></span>Hielo</button><button class="theme-option ${state.settings.background === 'oscuro' ? 'active' : ''}" data-background="oscuro" type="button"><span class="theme-dot" style="background:#111827"></span>Oscuro</button><button class="theme-option ${state.settings.background === 'azul' ? 'active' : ''}" data-background="azul" type="button"><span class="theme-dot" style="background:#075985"></span>Azul</button><button class="theme-option ${state.settings.background === 'verde' ? 'active' : ''}" data-background="verde" type="button"><span class="theme-dot" style="background:#14532d"></span>Verde</button><button class="theme-option ${state.settings.background === 'morado' ? 'active' : ''}" data-background="morado" type="button"><span class="theme-dot" style="background:#3b0764"></span>Morado</button><button class="theme-option ${state.settings.background === 'negro' ? 'active' : ''}" data-background="negro" type="button"><span class="theme-dot" style="background:#000"></span>Negro</button><button class="theme-option ${state.settings.background === 'blanco' ? 'active' : ''}" data-background="blanco" type="button"><span class="theme-dot" style="background:#fff;border:1px solid #cbd5e1"></span>Blanco</button></div></section><section class="settings-card"><h3>Letras</h3><p>Ajusta el tamaño para leer con más comodidad.</p><div class="theme-grid"><button class="theme-option ${state.settings.textSize === 'normal' ? 'active' : ''}" data-text-size="normal" type="button">Normal</button><button class="theme-option ${state.settings.textSize === 'large' ? 'active' : ''}" data-text-size="large" type="button">Grande</button></div></section></div>`;
       document.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', () => { state.settings.theme = button.dataset.theme; persist(); applyTheme(); render(); toast('Tema actualizado'); }));
       document.querySelectorAll('[data-background]').forEach(button => button.addEventListener('click', () => { state.settings.background = button.dataset.background; persist(); applyTheme(); render(); toast('Fondo actualizado'); }));
@@ -832,6 +945,7 @@
           status.textContent = 'No se pudo guardar el precio en este navegador.';
           return;
         }
+        persist();
         const options = invoiceCatalogOptions();
         for (const control of [menu, select]) {
           const selection = control.value;
@@ -985,8 +1099,10 @@
       stopCloudAvailability?.();
       stopCloudAvailability = jonasCloud.db.collection('availability').onSnapshot(snapshot=>{cloudAvailability=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));if(activeTab==='agenda')render();},()=>{cloudAvailability=[];if(activeTab==='agenda')render();});
     }
-    if (window.jonasCloud) jonasCloud.auth.onAuthStateChanged(user => { cloudUser = user; if (user) { startCloudOrders(); startCloudInvoices(); startCloudClaims(); startCloudAvailability(); } else { stopCloudOrders?.(); stopCloudOrders=null; cloudOrders=[]; stopCloudInvoices?.(); stopCloudInvoices=null; cloudInvoices=[]; stopCloudClaims?.(); stopCloudClaims=null; cloudClaims=[]; stopCloudAvailability?.(); stopCloudAvailability=null; cloudAvailability=[]; } if (activeTab === 'settings' || activeTab === 'agenda' || activeTab === 'invoices' || activeTab === 'claims') render(); });
-    window.addEventListener('focus', () => { refreshCloudOrders(false); notifyDueMaintenance(); });
+    privateRecordBaseline = privateRecords();
+    if (window.jonasCloud) jonasCloud.auth.onAuthStateChanged(user => { cloudUser = user; if (user) { syncPrivateRecords(); startCloudOrders(); startCloudInvoices(); startCloudClaims(); startCloudAvailability(); } else { stopCloudOrders?.(); stopCloudOrders=null; cloudOrders=[]; stopCloudInvoices?.(); stopCloudInvoices=null; cloudInvoices=[]; stopCloudClaims?.(); stopCloudClaims=null; cloudClaims=[]; stopCloudAvailability?.(); stopCloudAvailability=null; cloudAvailability=[]; } if (activeTab === 'settings' || activeTab === 'agenda' || activeTab === 'invoices' || activeTab === 'claims') render(); });
+    window.addEventListener('focus', () => { refreshCloudOrders(false); notifyDueMaintenance(); syncPrivateRecords(); });
+    window.addEventListener('online', syncPrivateRecords);
     window.addEventListener('load', notifyDueMaintenance);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && activeTab === 'agenda') render();
