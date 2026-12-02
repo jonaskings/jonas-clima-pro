@@ -311,7 +311,7 @@
     }
     function invoiceTotals() {
       const subtotal=invoiceDraftLines.reduce((sum,item)=>sum+(Number(item.quantity)||0)*(Number(item.unitPrice)||0),0);
-      const discount=Math.max(Number(document.getElementById('discount')?.value)||0,0);
+      const discount=Math.min(Math.max(subtotal,0),Math.max(Number(document.getElementById('discount')?.value)||0,0));
       const taxable=Math.max(subtotal-discount,0);
       const itbisRate=document.getElementById('applyItbis')?.checked?18:0;
       const itbis=taxable*itbisRate/100;
@@ -349,13 +349,15 @@
       if (modalType === 'appointment') state.appointments.push({id,...data,status:'Pendiente'});
       if (modalType === 'diagnostic') state.diagnostics.unshift({id,...data,date:'Hoy'});
       if (modalType === 'invoice') {
-        const lines=invoiceDraftLines.map(item=>({description:String(item.description||'').trim(),quantity:Number(item.quantity)||0,unitPrice:Number(item.unitPrice)||0})).filter(item=>item.description&&item.quantity>0);
+        const lines=invoiceDraftLines.map(item=>({description:String(item.description||'').trim(),quantity:Number(item.quantity),unitPrice:Number(item.unitPrice)}));
+        if(lines.some(item=>!item.description||!Number.isFinite(item.quantity)||item.quantity<=0||!Number.isFinite(item.unitPrice)||item.unitPrice<0)){toast('Revisa la descripción, cantidad y precio de cada concepto');return}
         if(!lines.length){toast('Agrega por lo menos un concepto a la factura');return}
         invoiceDraftLines=lines;const totals=invoiceTotals();const concept=lines.map(item=>item.description).join(' + ');
         const invoice = {id:modalPreset.editInvoiceId||id,number:modalPreset.number||`F-${new Date().getFullYear()}-${String(state.invoices.length + cloudInvoices.length + 1).padStart(3,'0')}`,client:data.client,phone:data.phone || modalPreset.phone || '',address:data.address||'',ncf:data.ncf||'',dueDate:data.dueDate||'',paymentMethod:data.paymentMethod||'Pendiente',notes:data.notes||'',items:lines,concept,subtotal:totals.subtotal,discount:totals.discount,itbisRate:totals.itbisRate,itbis:totals.itbis,amount:totals.total,status:modalPreset.status||'Pendiente',date:modalPreset.date||new Date().toLocaleDateString('es-DO')};
-        if(modalPreset.editInvoiceId){if(modalPreset.remoteId&&window.jonasCloud&&cloudUser){try{const updated={...invoice,clientId:modalPreset.clientId||'',orderId:modalPreset.orderId||'',updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()};delete updated.id;await jonasCloud.db.collection('invoices').doc(modalPreset.remoteId).update(updated);closeModal();toast('Factura actualizada y sincronizada');return}catch{toast('No se pudo actualizar la factura');return}}const index=state.invoices.findIndex(item=>item.id===modalPreset.editInvoiceId);if(index>=0)state.invoices[index]=invoice;persist();closeModal();render();toast('Factura actualizada');return}
-        if (modalPreset.clientId && window.jonasCloud && cloudUser) {
-          try { await jonasCloud.db.collection('invoices').add({...invoice,clientId:modalPreset.clientId,orderId:modalPreset.orderId || '',createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()}); closeModal(); render(); toast('Factura enviada al cliente'); return; }
+        if(modalPreset.editInvoiceId){if(modalPreset.remoteId&&(!window.jonasCloud||!cloudUser)){toast('Conecta la cuenta para editar esta factura');return}if(modalPreset.remoteId&&window.jonasCloud&&cloudUser){try{const updated={...invoice,clientId:modalPreset.clientId||'',orderId:modalPreset.orderId||'',updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()};delete updated.id;await jonasCloud.db.collection('invoices').doc(modalPreset.remoteId).update(updated);closeModal();toast('Factura actualizada y sincronizada');return}catch{toast('No se pudo actualizar la factura');return}}const index=state.invoices.findIndex(item=>item.id===modalPreset.editInvoiceId);if(index>=0)state.invoices[index]=invoice;persist();closeModal();render();toast('Factura actualizada');return}
+        if (modalPreset.clientId && (!window.jonasCloud || !cloudUser)) { toast('Conecta la cuenta para facturar al cliente'); return; }
+        if (window.jonasCloud && cloudUser) {
+          try { await jonasCloud.db.collection('invoices').add({...invoice,clientId:modalPreset.clientId || '',orderId:modalPreset.orderId || '',createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()}); closeModal(); render(); toast(modalPreset.clientId?'Factura enviada al cliente':'Factura guardada en la nube'); return; }
           catch { toast('No se pudo sincronizar la factura'); return; }
         }
         state.invoices.unshift(invoice);
@@ -391,10 +393,10 @@
         render();
       }, () => { cloudOrders = []; if (activeTab === 'agenda') render(); });
     }
-    function cloudInvoice(doc) { const item=doc.data(); return {id:`cloud-invoice-${doc.id}`,remoteId:doc.id,...item}; }
+    function cloudInvoice(doc) { const item=doc.data(); return {...item,id:`cloud-invoice-${doc.id}`,remoteId:doc.id}; }
     function startCloudInvoices() {
       stopCloudInvoices?.();
-      stopCloudInvoices = jonasCloud.db.collection('invoices').onSnapshot(snapshot=>{cloudInvoices=snapshot.docs.map(cloudInvoice);if(activeTab==='invoices')render();},()=>{cloudInvoices=[];if(activeTab==='invoices')render();});
+      stopCloudInvoices = jonasCloud.db.collection('invoices').onSnapshot(snapshot=>{cloudInvoices=snapshot.docs.map(cloudInvoice);if(activeTab==='invoices')render();},error=>{console.error('Error al leer facturas:',error);if(activeTab==='invoices')toast('No se pudieron sincronizar las facturas');});
     }
     function startCloudClaims() {
       stopCloudClaims?.();
