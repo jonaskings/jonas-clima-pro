@@ -42,7 +42,9 @@
     .invoice-line { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }.invoice-line-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }.invoice-line .field { margin-bottom:10px; }.invoice-line .field:first-child { grid-column:1 / -1; }.invoice-line-remove { border:0; background:#fde8e8; color:#b42318; border-radius:8px; padding:7px 9px; font-size:12px; font-weight:750; }.invoice-summary { background:#eaf6fa; border-radius:12px; padding:12px; margin:14px 0 19px; color:#334e68; font-size:13px; line-height:1.7; }.invoice-summary strong { float:right; color:var(--ink); }.checkbox-field { display:flex; align-items:center; gap:9px; margin:2px 0 18px; color:#334e68; font-size:13px; font-weight:750; }.checkbox-field input { width:19px; height:19px; }
     .invoice-card { background:#fff; border-radius:17px; padding:15px; border-top:4px solid var(--blue); box-shadow:0 2px 10px rgba(16,42,67,.08); }.invoice-business { display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--line); }.invoice-business img { width:43px; height:43px; border-radius:10px; background:#000; }.invoice-business strong { display:block; font-size:15px; }.invoice-business small { color:var(--muted); font-size:11px; }.invoice-number { margin-left:auto; text-align:right; }.invoice-number strong { color:var(--blue); }.invoice-body { border:0; background:transparent; color:inherit; width:100%; padding:12px 0 0; text-align:left; }.invoice-meta { display:grid; grid-template-columns:1fr auto; gap:5px 12px; font-size:12px; color:var(--muted); margin-bottom:12px; }.invoice-meta strong { color:var(--ink); font-size:14px; }.invoice-table { border:1px solid var(--line); border-radius:10px; overflow:hidden; }.invoice-row { display:grid; grid-template-columns:minmax(0,1fr) 35px 72px 78px; gap:5px; padding:8px; border-top:1px solid var(--line); font-size:11px; align-items:center; }.invoice-row:first-child { border-top:0; }.invoice-row.head { background:#eef6fa; color:#486581; font-weight:800; }.invoice-row span:not(:first-child) { text-align:right; }.invoice-totals { margin:11px 0 0 auto; width:min(260px,100%); display:grid; grid-template-columns:1fr auto; gap:5px 12px; color:var(--muted); font-size:12px; }.invoice-totals strong { text-align:right; color:var(--ink); }.invoice-totals .grand { color:var(--blue); font-size:17px; padding-top:6px; border-top:1px solid var(--line); }.invoice-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:13px; }
     .invoice-preview { background:#f5f7fa; }.invoice-preview .invoice-card { box-shadow:none; border-radius:12px; }.invoice-preview .invoice-business img { width:52px; height:52px; }
-    .invoice-preview .invoice-business { background:#102a43; color:#fff; border:0; border-radius:11px; padding:12px; }
+    .invoice-preview .invoice-business { background:linear-gradient(161deg,#0d4b96 60%,#073c78 60%); color:#fff; border:0; border-radius:11px 11px 38% 14% / 11px 11px 18% 9%; padding:12px 12px 19px; }
+    .invoice-preview .invoice-number { order:-1; margin-left:0; margin-right:auto; text-align:left; }
+    .invoice-preview .invoice-row.head { background:#073753; color:#fff; }
     .invoice-preview .invoice-business small { color:#b6e7f8; }
     .invoice-preview .invoice-number strong { color:#fff; }
     .invoice-preview .invoice-meta { padding:10px; background:#edf7fb; border-radius:8px; }
@@ -265,7 +267,7 @@
       const pdf = new JsPdf({unit:'mm', format:'a4'});
       const money = new Intl.NumberFormat('es-DO', {style:'currency', currency:'DOP'});
       const amount = value => money.format(Number(value) || 0);
-      const dark = '#102a43', ice = '#eaf6fb', blue = '#08769a';
+      const dark = '#102a43', ice = '#eaf6fb';
       const lines = invoice.items?.length ? invoice.items : [{
         description: invoice.concept || 'Servicio de refrigeración', quantity: 1, unitPrice: Number(invoice.amount) || 0
       }];
@@ -281,25 +283,22 @@
         pdf.roundedRect(x, top, width, height, 2, 2, 'F');
       }
       function header() {
-        box(16, 15, 178, 30, dark);
-        pdf.setDrawColor('#89ddfa');
-        pdf.setLineWidth(.55);
-        for (let axis = 0; axis < 6; axis++) {
-          const point = (radius, angle) => [30 + radius * Math.cos(angle), 30 + radius * Math.sin(angle)];
-          const angle = axis * Math.PI / 3;
-          pdf.line(30, 30, ...point(7, angle));
-          pdf.line(...point(4.1, angle), ...point(6.7, angle - .29));
-          pdf.line(...point(4.1, angle), ...point(6.7, angle + .29));
+        pdf.setFillColor('#073c78');
+        pdf.lines([[67,-8,143,30,210,8],[0,-36],[-210,0]], 0, 28, [1,1], 'F', true);
+        pdf.setFillColor('#0d4b96');
+        pdf.lines([[65,-6,141,20,210,1],[0,-21],[-210,0]], 0, 20, [1,1], 'F', true);
+        const logo = typeof document === 'undefined' ? null : document.querySelector('.brand-logo img');
+        if (logo?.complete && logo.naturalWidth) {
+          try { pdf.addImage(logo, 'PNG', 164, 4, 19, 19); } catch { /* Keep the business name visible if the logo cannot be drawn. */ }
         }
-        font(19, true, '#ffffff');
-        pdf.text('Jonas Clima Pro', 43, 29);
-        font(9, false, '#b6e7f8');
-        pdf.text('Refrigeración y climatización · 829-862-5380', 43, 36);
-        font(11, true, '#ffffff');
-        pdf.text('FACTURA', 186, 28, {align:'right'});
-        font(9, false, '#b6e7f8');
-        pdf.text(String(invoice.number || ''), 186, 35, {align:'right',maxWidth:43});
-        y = 54;
+        font(12, true, '#ffffff');
+        pdf.text('JONAS CLIMAPRO', 173.5, 29, {align:'center'});
+        font(13, true, '#ffffff');
+        pdf.text('FACTURA ' + (invoice.number || ''), 16, 12, {maxWidth:125});
+        font(8, false, '#ffffff');
+        if (invoice.date) pdf.text('Fecha de factura: ' + invoice.date, 16, 18);
+        if (invoice.dueDate) pdf.text('Vencimiento: ' + invoice.dueDate, 16, 22);
+        y = 52;
       }
       function ensureSpace(height) {
         if (y + height <= 273) return false;
@@ -316,21 +315,34 @@
         }
       }
       function tableHeader() {
-        box(16, y, 178, 9, ice);
-        font(9, true, blue);
-        pdf.text('Concepto', 20, y + 6);
+        box(16, y, 178, 9, '#073753');
+        font(9, true, '#ffffff');
+        pdf.text('Trabajo', 20, y + 6);
         pdf.text('Cant.', 124, y + 6, {align:'right'});
         pdf.text('Precio unitario', 156, y + 6, {align:'right'});
         pdf.text('Importe', 190, y + 6, {align:'right'});
         y += 9;
       }
       header();
-      write('CLIENTE', 9, true);
-      write(invoice.client || '', 13, true);
-      if (invoice.phone) write('Teléfono: ' + invoice.phone);
-      if (invoice.address) write('Dirección: ' + invoice.address);
-      if (invoice.date) write('Fecha de emisión: ' + invoice.date);
-      if (invoice.dueDate) write('Vencimiento: ' + invoice.dueDate);
+      font(10, true);
+      pdf.text('DATOS DE LA EMPRESA', 194, 52, {align:'right'});
+      font(9);
+      pdf.text(['Jonas Clima Pro', 'Técnico en refrigeración', 'Bonao, República Dominicana', 'Teléfono: 829-862-5380'], 194, 58, {align:'right',lineHeightFactor:1.45});
+      font(10, true);
+      pdf.text('DATOS DEL CLIENTE', 18, 52);
+      y = 59;
+      function clientDetail(value, bold = false) {
+        font(10, bold);
+        for (const line of pdf.splitTextToSize(value, 93)) {
+          if (ensureSpace(6)) font(10, bold);
+          pdf.text(line, 18, y);
+          y += 5.5;
+        }
+      }
+      clientDetail(invoice.client || '', true);
+      if (invoice.phone) clientDetail('Teléfono: ' + invoice.phone);
+      if (invoice.address) clientDetail('Dirección: ' + invoice.address);
+      y = Math.max(y, 79);
       if (invoice.ncf) write('NCF: ' + invoice.ncf);
       write('Estado: ' + (paid ? 'Pago' : 'Pendiente'));
       y += 4;
@@ -373,16 +385,22 @@
       pdf.text('TOTAL', 112, y + 8);
       pdf.text(amount(invoice.amount), 190, y + 8, {align:'right'});
       y += 23;
-      if (invoice.paymentMethod) write('Método de pago: ' + invoice.paymentMethod);
+      ensureSpace(22);
+      box(16, y - 5, 178, 16, ice);
+      write('INFORMACIÓN DE PAGO', 9, true);
+      write('Método de pago: ' + (invoice.paymentMethod || 'Pendiente'));
+      y += 6;
       if (invoice.notes) write('Notas: ' + invoice.notes);
       const pageCount = pdf.getNumberOfPages();
       for (let page = 1; page <= pageCount; page++) {
         pdf.setPage(page);
-        pdf.setDrawColor('#b2d8e9');
-        pdf.line(16, 281, 194, 281);
-        font(8, false, blue);
-        pdf.text('Jonas Clima Pro · Refrigeración y climatización', 16, 286);
-        pdf.text(page + ' / ' + pageCount, 194, 286, {align:'right'});
+        pdf.setFillColor('#073c78');
+        pdf.lines([[62,-18,143,14,210,2],[0,16],[-210,0]], 0, 279, [1,1], 'F', true);
+        pdf.setFillColor('#0d4b96');
+        pdf.lines([[70,-10,143,9,210,-1],[0,12],[-210,0]], 0, 286, [1,1], 'F', true);
+        font(8, true, '#ffffff');
+        pdf.text('¡Gracias por su preferencia!', 105, 292, {align:'center'});
+        pdf.text(page + ' / ' + pageCount, 194, 292, {align:'right'});
       }
       return pdf;
     }
@@ -400,7 +418,7 @@
       }
     }
 
-    function printInvoice(id){const f=[...cloudInvoices,...state.invoices].find(item=>item.id===id);if(!f)return;const money=value=>Number(value||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'});const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];const page=window.open('','_blank');if(!page){toast('Permite ventanas emergentes para imprimir');return}page.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escape(f.number)}</title><style>@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font:14px Arial;color:#102a43;margin:0;overflow-wrap:anywhere;print-color-adjust:exact;-webkit-print-color-adjust:exact}.head{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 22px;background:#102a43;color:white;border:1px solid #102a43;border-radius:12px}.head>div:first-child{position:relative;padding-left:44px}.head>div:first-child::before{content:'❄';position:absolute;left:0;top:0;color:#89ddfa;font-size:32px}.head>div:last-child{text-align:right}.head h1{font-size:20px;letter-spacing:.08em;margin:0 0 6px}.brand{font-size:25px;font-weight:800}.muted{color:#b6e7f8;margin-top:4px}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:21px 0}.meta>div{padding:12px 15px;background:#edf7fb;border:1px solid #d7e9f3;border-radius:8px;line-height:1.55}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{padding:10px 8px;border-bottom:1px solid #d9e7f0;text-align:right}th:first-child,td:first-child{text-align:left;width:49%}th:nth-child(2){width:11%}th{background:#eaf6fb;color:#08769a;font-size:12px}tr{break-inside:avoid}.totals{margin:18px 0 0 auto;width:min(310px,100%);break-inside:avoid}.totals div{display:flex;justify-content:space-between;gap:12px;padding:7px 10px}.grand{margin-top:4px;border-radius:8px;background:#102a43;color:#fff;font-size:18px;font-weight:800}.notes{margin-top:23px;padding:12px 15px;border-left:3px solid #08769a;background:#edf7fb;line-height:1.5}@media print{button{display:none}}</style></head><body><div class="head"><div><div class="brand">Jonas Clima Pro</div><div>Técnico en refrigeración</div><div class="muted">829-862-5380</div></div><div><h1>FACTURA</h1><strong>${escape(f.number)}</strong>${f.ncf?`<div>NCF: ${escape(f.ncf)}</div>`:''}</div></div><div class="meta"><div><b>Cliente</b><br>${escape(f.client)}<br>${escape(f.phone||'')}<br>${escape(f.address||'')}</div><div><b>Fecha</b><br>${escape(f.date)}${f.dueDate?`<br><b>Vencimiento:</b> ${escape(f.dueDate)}`:''}<br><b>Estado:</b> ${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}</div></div><table><thead><tr><th>Concepto</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody>${lines.map(line=>`<tr><td>${escape(line.description)}</td><td>${escape(line.quantity)}</td><td>${money(line.unitPrice)}</td><td>${money(lineCents(line)/100)}</td></tr>`).join('')}</tbody></table><div class="totals"><div><span>Subtotal</span><strong>${money(f.subtotal??f.amount)}</strong></div><div><span>Descuento</span><strong>− ${money(f.discount)}</strong></div><div><span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${money(f.itbis)}</strong></div><div class="grand"><span>Total</span><strong>${money(f.amount)}</strong></div></div><div class="notes"><b>Método de pago:</b> ${escape(f.paymentMethod||'Pendiente')}<br>${f.notes?`<b>Notas:</b> ${escape(f.notes)}`:''}</div></body></html>`);page.document.close();setTimeout(()=>page.print(),300)}
+    function printInvoice(id){const f=[...cloudInvoices,...state.invoices].find(item=>item.id===id);if(!f)return;const money=value=>Number(value||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'});const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];const page=window.open('','_blank');if(!page){toast('Permite ventanas emergentes para imprimir');return}const logoUrl=new URL('jonas-clima-pro-icon.png',location.href).href;page.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escape(f.number)}</title><style>@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font:14px Arial;color:#102a43;margin:0;overflow-wrap:anywhere;print-color-adjust:exact;-webkit-print-color-adjust:exact}.head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:16px 24px 34px;background:linear-gradient(161deg,#0d4b96 60%,#073c78 60%);color:white;border-radius:0 0 44% 16% / 0 0 23% 10%}.head h1{font-size:18px;margin:0 0 7px}.head-logo{text-align:center;font-size:15px;font-weight:800}.head-logo img{display:block;width:58px;height:58px;object-fit:contain;margin:0 auto 4px}.company{text-align:right}.footer{margin-top:28px;padding:26px 16px 11px;text-align:center;background:linear-gradient(8deg,#0d4b96 58%,#073c78 59%);color:white;font-weight:700;border-radius:18% 42% 0 0 / 27% 32% 0 0;break-inside:avoid}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:21px 0}.meta>div{padding:12px 15px;background:#edf7fb;border:1px solid #d7e9f3;border-radius:8px;line-height:1.55}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{padding:10px 8px;border-bottom:1px solid #d9e7f0;text-align:right}th:first-child,td:first-child{text-align:left;width:49%}th:nth-child(2){width:11%}th{background:#073753;color:#fff;font-size:12px}tr{break-inside:avoid}.totals{margin:18px 0 0 auto;width:min(310px,100%);break-inside:avoid}.totals div{display:flex;justify-content:space-between;gap:12px;padding:7px 10px}.grand{margin-top:4px;border-radius:8px;background:#102a43;color:#fff;font-size:18px;font-weight:800}.notes{margin-top:23px;padding:12px 15px;border-left:3px solid #08769a;background:#edf7fb;line-height:1.5}@media print{button{display:none}}</style></head><body><div class="head"><div><h1>FACTURA ${escape(f.number)}</h1><div>Fecha de factura: ${escape(f.date)}</div>${f.dueDate?`<div>Vencimiento: ${escape(f.dueDate)}</div>`:''}${f.ncf?`<div>NCF: ${escape(f.ncf)}</div>`:''}</div><div class="head-logo"><img src="${escape(logoUrl)}" alt="">Jonas Clima Pro</div></div><div class="meta"><div><b>DATOS DEL CLIENTE</b><br>${escape(f.client)}<br>${escape(f.phone||'')}<br>${escape(f.address||'')}<br><b>Estado:</b> ${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}</div><div class="company"><b>DATOS DE LA EMPRESA</b><br>Jonas Clima Pro<br>Técnico en refrigeración<br>Bonao, República Dominicana<br>829-862-5380</div></div><table><thead><tr><th>Trabajo</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody>${lines.map(line=>`<tr><td>${escape(line.description)}</td><td>${escape(line.quantity)}</td><td>${money(line.unitPrice)}</td><td>${money(lineCents(line)/100)}</td></tr>`).join('')}</tbody></table><div class="totals"><div><span>Subtotal</span><strong>${money(f.subtotal??f.amount)}</strong></div><div><span>Descuento</span><strong>− ${money(f.discount)}</strong></div><div><span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${money(f.itbis)}</strong></div><div class="grand"><span>Total</span><strong>${money(f.amount)}</strong></div></div><div class="notes"><b>INFORMACIÓN DE PAGO</b><br>Método de pago: ${escape(f.paymentMethod||'Pendiente')}<br>${f.notes?`<b>Notas:</b> ${escape(f.notes)}`:''}</div><div class="footer">¡Gracias por su preferencia!</div></body></html>`);page.document.close();const logo=page.document.querySelector('.head-logo img');if(!logo||logo.complete)page.print();else {logo.addEventListener('load',()=>page.print(),{once:true});logo.addEventListener('error',()=>page.print(),{once:true});}}
     async function toggleInvoiceStatus(id) {
       const remote=cloudInvoices.find(item=>item.id===id);
       if(remote&&window.jonasCloud){const status=['Pago','Pagada'].includes(remote.status)?'Pendiente':'Pago';try{await jonasCloud.db.collection('invoices').doc(remote.remoteId).update({status,updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()});toast(`Factura marcada como ${status.toLowerCase()}`)}catch{toast('No se pudo actualizar la factura')}return}
