@@ -6,13 +6,24 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return signedIn() && request.auth.token.email == '8298625380mr@gmail.com';
+      return signedIn() && request.auth.uid == 'rDv8pFBrO7Q3o57AU7W3LxgMxxw2';
     }
 
     match /orders/{orderId} {
       allow create: if signedIn() && request.resource.data.clientId == request.auth.uid;
       allow read: if signedIn() && (resource.data.clientId == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
+    }
+
+    match /catalogPrices/{serviceId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['priceCents'])
+        && request.resource.data.keys().hasAll(['priceCents'])
+        && (request.resource.data.priceCents == null
+          || (request.resource.data.priceCents is int
+            && request.resource.data.priceCents >= 0
+            && request.resource.data.priceCents <= 999999999));
     }
 
     match /invoices/{invoiceId} {
@@ -45,6 +56,15 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.clientId == request.auth.uid;
       allow delete: if isAdmin();
       allow update: if false;
+    }
+    match /jcpCounters/invoices {
+      allow read, create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /jcpPrivate/{userId} {
+      allow read, create, update: if isAdmin() && request.auth.uid == userId;
+      allow delete: if false;
     }
   }
 }
