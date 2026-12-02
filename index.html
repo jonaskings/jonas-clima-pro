@@ -78,6 +78,10 @@
       .toast { max-width:calc(100% - 24px); white-space:normal; overflow-wrap:anywhere; }
     }
     @media (min-width:521px) { .fab { right:calc(50% - 240px); } }
+    #catalogPriceService { width:100%; min-width:0; }
+    #invoiceServiceSelect + details summary { color:var(--blue); font-weight:750; cursor:pointer; padding:8px 0; }
+    .catalog-price-status { margin:4px 0; color:var(--muted); font-size:13px; }
+    .catalog-price-status:empty { display:none; }
   </style>
 </head>
 <body>
@@ -523,9 +527,10 @@
       Object.entries(preset).forEach(([name,value]) => { const input=form.elements.namedItem(name); if(input) input.value=value || ''; });
       if (type === 'invoice') {
         invoiceDraftLines=(preset.lines||[{description:'',quantity:1,unitPrice:0}]).map(item=>({...item}));
-        form.insertAdjacentHTML('beforeend','<div class="field"><label>Agregar servicio del catálogo</label><select id="invoiceServiceSelect"><option value="">Selecciona un servicio…</option>'+invoiceServiceCatalog.map((service,index)=>'<option value="'+index+'">'+service.name+(service.price === null ? ' — Precio manual' : ' — RD$ '+service.price.toLocaleString('es-DO'))+'</option>').join('')+'</select></div><div class="field"><label>Servicios y materiales *</label><div id="invoiceLines"></div><button class="action-button secondary" id="addInvoiceLine" type="button">+ Agregar concepto manual</button></div><label class="checkbox-field"><input id="applyItbis" name="applyItbis" type="checkbox"> Aplicar ITBIS (18%)</label><div class="invoice-summary" id="invoiceSummary"></div>');
+        form.insertAdjacentHTML('beforeend','<div class="field"><label>Agregar servicio del catálogo</label><select id="invoiceServiceSelect"><option value="">Selecciona un servicio…</option>'+invoiceCatalogOptions()+'</select><details><summary>Editar precios del catálogo</summary><div class="field"><label for="catalogPriceService">Servicio</label><select id="catalogPriceService"><option value="">Selecciona un servicio…</option>'+invoiceCatalogOptions()+'</select></div><div class="field"><label for="catalogFixedPrice">Precio fijo (RD$)</label><input id="catalogFixedPrice" inputmode="decimal" placeholder="Precio unitario" disabled></div><button type="button" id="saveCatalogPrice" class="action-button secondary" disabled>Guardar precio</button><button type="button" id="resetCatalogPrice" class="action-button secondary" disabled>Restaurar precio original</button><p id="catalogPriceStatus" class="catalog-price-status" role="status"></p></details></div><div class="field"><label>Servicios y materiales *</label><div id="invoiceLines"></div><button class="action-button secondary" id="addInvoiceLine" type="button">+ Agregar concepto manual</button></div><label class="checkbox-field"><input id="applyItbis" name="applyItbis" type="checkbox"> Aplicar ITBIS (18%)</label><div class="invoice-summary" id="invoiceSummary"></div>');
         document.getElementById('addInvoiceLine').addEventListener('click',()=>{invoiceDraftLines.push({description:'',quantity:1,unitPrice:0});renderInvoiceLines()});
-        document.getElementById('invoiceServiceSelect').addEventListener('change',event=>{const selected=event.target.value;if(selected==='')return;const service=invoiceServiceCatalog[Number(selected)];if(service){const line={description:service.name,quantity:1,unitPrice:service.price ?? ''};const blank=invoiceDraftLines.findIndex(item=>!item.description.trim() && Number(item.unitPrice)===0);if(blank<0)invoiceDraftLines.push(line);else invoiceDraftLines[blank]=line;renderInvoiceLines()}event.target.value='';});
+        document.getElementById('invoiceServiceSelect').addEventListener('change',event=>{const selected=event.target.value;if(selected==='')return;const service=invoiceServiceCatalog[Number(selected)];if(service){const line={description:service.name,quantity:1,unitPrice:invoiceCatalogPrice(service) ?? ''};const blank=invoiceDraftLines.findIndex(item=>!item.description.trim() && Number(item.unitPrice)===0);if(blank<0)invoiceDraftLines.push(line);else invoiceDraftLines[blank]=line;renderInvoiceLines()}event.target.value='';});
+        bindInvoiceCatalogPrices();
         document.getElementById('applyItbis').checked=!!preset.applyItbis;
         document.getElementById('applyItbis').addEventListener('change',updateInvoiceSummary);
         renderInvoiceLines();
@@ -630,6 +635,82 @@
       {name:"Revisión de conexiones de respaldo eléctrico",price:null},
       {name:"Instalación de inversor o sistema de respaldo",price:null}
     ];
+    const invoiceCatalogStorageKey = 'jonas-clima-pro-catalog-prices';
+
+    function readInvoiceCatalogPrices() {
+      try {
+        const prices = JSON.parse(localStorage.getItem(invoiceCatalogStorageKey));
+        return prices && typeof prices === 'object' && !Array.isArray(prices) ? prices : {};
+      } catch {
+        return {};
+      }
+    }
+    function invoiceCatalogPrice(service, prices = readInvoiceCatalogPrices()) {
+      const saved = Object.hasOwn(prices, service.name) ? prices[service.name] : null;
+      return Number.isFinite(saved) && saved >= 0 ? saved : service.price;
+    }
+    function invoiceCatalogOptions() {
+      const prices = readInvoiceCatalogPrices();
+      return invoiceServiceCatalog.map((service, index) => {
+        const price = invoiceCatalogPrice(service, prices);
+        const label = price === null ? 'Precio manual' : 'RD$ ' + price.toLocaleString('es-DO');
+        return `<option value="${index}">${escape(service.name)} — ${label}</option>`;
+      }).join('');
+    }
+    function bindInvoiceCatalogPrices() {
+      const menu = document.getElementById('invoiceServiceSelect');
+      const select = document.getElementById('catalogPriceService');
+      const input = document.getElementById('catalogFixedPrice');
+      const savePrice = document.getElementById('saveCatalogPrice');
+      const resetPrice = document.getElementById('resetCatalogPrice');
+      const status = document.getElementById('catalogPriceStatus');
+      const selectedService = () => select.value === '' ? null : invoiceServiceCatalog[Number(select.value)];
+      function refreshEditor() {
+        const service = selectedService();
+        const prices = readInvoiceCatalogPrices();
+        input.disabled = savePrice.disabled = !service;
+        input.value = service ? invoiceCatalogPrice(service, prices) ?? '' : '';
+        resetPrice.disabled = !service || !Object.hasOwn(prices, service.name);
+      }
+      function saveSetting(restore = false) {
+        const service = selectedService();
+        if (!service) return;
+        const value = input.value.trim().replace(',', '.');
+        if (!restore && (!/^\d+(?:\.\d{1,2})?$/.test(value) || !Number.isSafeInteger(Math.round(Number(value) * 100)))) {
+          status.textContent = 'Escribe un precio válido con hasta dos decimales.';
+          input.focus();
+          return;
+        }
+        const prices = readInvoiceCatalogPrices();
+        if (restore) delete prices[service.name];
+        else prices[service.name] = Number(value);
+        try {
+          localStorage.setItem(invoiceCatalogStorageKey, JSON.stringify(prices));
+        } catch {
+          status.textContent = 'No se pudo guardar el precio en este navegador.';
+          return;
+        }
+        const options = invoiceCatalogOptions();
+        for (const control of [menu, select]) {
+          const selection = control.value;
+          control.innerHTML = '<option value="">Selecciona un servicio…</option>' + options;
+          control.value = selection;
+        }
+        refreshEditor();
+        status.textContent = restore ? 'Precio original restaurado.' : 'Precio guardado para futuras facturas.';
+      }
+      select.addEventListener('change', () => {
+        status.textContent = '';
+        refreshEditor();
+      });
+      savePrice.addEventListener('click', () => saveSetting());
+      resetPrice.addEventListener('click', () => saveSetting(true));
+      input.addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        saveSetting();
+      });
+    }
     function renderInvoiceLines(){const wrap=document.getElementById('invoiceLines');if(!wrap)return;wrap.innerHTML=invoiceDraftLines.map((item,index)=>`<div class="invoice-line"><div class="invoice-line-grid"><div class="field"><label>Descripción</label><input data-line-description="${index}" value="${escape(item.description)}" placeholder="Servicio, pieza o material"></div><div class="field"><label>Cantidad</label><input data-line-quantity="${index}" type="number" min="0.01" step="0.01" value="${Number(item.quantity)||1}"></div><div class="field"><label>Precio unitario RD$</label><input data-line-price="${index}" type="number" min="0" step="0.01" value="${item.unitPrice === '' ? '' : Number(item.unitPrice)||0}" placeholder="Escribe el precio"></div></div>${invoiceDraftLines.length>1?`<button class="invoice-line-remove" data-remove-line="${index}" type="button">Quitar concepto</button>`:''}</div>`).join('');wrap.querySelectorAll('[data-line-description]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineDescription)].description=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-quantity]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineQuantity)].quantity=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-price]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.linePrice)].unitPrice=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-remove-line]').forEach(button=>button.addEventListener('click',()=>{invoiceDraftLines.splice(Number(button.dataset.removeLine),1);renderInvoiceLines()}));document.getElementById('discount')?.addEventListener('input',updateInvoiceSummary);updateInvoiceSummary()}
     async function resetAdminPassword() {
       if (!window.jonasCloud) { toast('La conexión no está disponible'); return; }
