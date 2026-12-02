@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'jonas-clima-clientes-v';
-const CACHE = CACHE_PREFIX + 34;
+const CACHE = CACHE_PREFIX + 35;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', '../jonas-clima-pro-icon.png'];
 const assetUrls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 
