@@ -27,6 +27,10 @@
     #customerFinderResults [data-finder-service] span:last-child{font-size:13px;color:var(--muted);font-weight:650}
     [id^="customer-service-"]{scroll-margin-top:16px}
     [id^="customer-service-"]:focus{outline:2px solid var(--blue);outline-offset:3px}
+      #customerAccountDialog{width:min(460px,calc(100% - 24px));max-height:88dvh;overflow:auto;padding:18px;border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+    #customerAccountDialog::backdrop{background:#102a4399}
+    #customerAccountDialog input{font-size:16px}
+    #customerAccountDialog [hidden]{display:none!important}
   </style>
 </head>
 <body>
@@ -46,6 +50,20 @@
       <button class="tab" id="openCustomerSearch" type="button"><i aria-hidden="true">⌕</i>Buscar</button>
     </nav>
   </main>
+  <dialog id="customerAccountDialog" aria-labelledby="customerAccountTitle">
+    <div class="finder-head"><h2 id="customerAccountTitle">Acceso de clientes</h2><form method="dialog"><button class="action">Cerrar</button></form></div>
+    <p class="sub" id="customerAccountHint"></p>
+    <form id="customerEmailAccess">
+      <div class="field"><label for="portalEmail">Correo electrónico</label><input type="email" id="portalEmail" autocomplete="username" required></div>
+      <div class="field"><label for="portalPassword">Contraseña</label><input type="password" id="portalPassword" autocomplete="current-password" required></div>
+      <button class="primary" id="portalLogin" type="submit">Iniciar sesión</button>
+      <button class="action" id="portalLink" type="button">Crear cuenta</button>
+      <button class="action" id="portalReset" type="button">Olvidé mi contraseña</button>
+    </form>
+    <button class="action" id="portalContact" type="button">Continuar con nombre y teléfono</button>
+    <button class="action" id="portalSignOut" type="button" hidden>Cerrar sesión</button>
+    <p class="sub" id="customerAccountStatus" role="status"></p>
+  </dialog>
   <dialog id="customerFinder" aria-labelledby="customerFinderTitle">
     <div class="finder-head"><h2 id="customerFinderTitle">Buscar</h2><form method="dialog"><button class="action" aria-label="Cerrar búsqueda">Cerrar</button></form></div>
     <form id="customerFinderForm">
@@ -852,10 +870,154 @@
     if (window.jonasCloud) jonasCloud.db.collection('catalogPrices').onSnapshot(applyCatalogPrices, () => {
       // The built-in catalog stays available when Firebase cannot be reached.
     });
-    let unwatchOrders=null;function watchOrders(){if(!window.jonasCloud||!jonasCloud.auth.currentUser)return;unwatchOrders?.();unwatchOrders=jonasCloud.db.collection('orders').where('clientId','==',jonasCloud.auth.currentUser.uid).onSnapshot(snapshot=>{orders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));if(tab==='visits')visits()},()=>setSyncNotice('No se pudo leer la agenda privada. Inténtalo de nuevo más tarde.'))}
-    let unwatchInvoices=null;function watchInvoices(){if(!window.jonasCloud||!jonasCloud.auth.currentUser)return;unwatchInvoices?.();unwatchInvoices=jonasCloud.db.collection('invoices').where('clientId','==',jonasCloud.auth.currentUser.uid).onSnapshot(snapshot=>{clientInvoices=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));if(tab==='invoices')invoices()},()=>setSyncNotice('Los pedidos están conectados, pero las facturas aún no se pudieron cargar.'))}
+    let customerSessionUid = '';
+    const customerAccount = document.getElementById('customerAccountDialog');
+    const customerAccess = document.getElementById('customerEmailAccess');
+    const customerEmail = document.getElementById('portalEmail');
+    const customerPassword = document.getElementById('portalPassword');
+    const customerAccountStatus = document.getElementById('customerAccountStatus');
+    function saveCustomerContact(contact) {
+      user = contact;
+      try { localStorage.setItem('jonas-clima-clientes-user', JSON.stringify(contact)); } catch {}
+    }
+    function restoreCustomerContact(records) {
+      if (user.name && user.phone) return;
+      const account = window.jonasCloud?.auth.currentUser;
+      if (!account || user.uid !== account.uid) return;
+      const last = [...records].filter(order => order.clientName && order.clientPhone)
+        .sort((a,b)=>(b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))[0];
+      if (!last) return;
+      saveCustomerContact({uid:account.uid,name:user.name || last.clientName,phone:user.phone || last.clientPhone});
+      document.getElementById('welcomeName').textContent = 'Hola, ' + user.name.split(' ')[0];
+    }
+    function refreshCustomerAccount() {
+      const account = window.jonasCloud?.auth.currentUser;
+      const registered = Boolean(account && !account.isAnonymous);
+      const anonymous = Boolean(account?.isAnonymous);
+      document.getElementById('accessButton').textContent = registered ? 'Mi cuenta' : 'Iniciar sesión';
+      document.getElementById('portalContact').textContent = registered ? 'Editar nombre y teléfono' : 'Continuar con nombre y teléfono';
+      document.getElementById('portalSignOut').hidden = !registered;
+      document.getElementById('portalLink').textContent = anonymous ? 'Vincular correo a mi historial' : 'Crear cuenta';
+      customerAccess.hidden = registered;
+      document.getElementById('customerAccountHint').textContent = registered
+        ? 'Sesión iniciada con ' + account.email
+        : anonymous ? 'Vincula un correo desde este dispositivo para conservar tus pedidos y facturas.'
+        : 'Usa el mismo correo en tus dispositivos para ver tus pedidos y facturas.';
+    }
+    function openCustomerAccount() {
+      refreshCustomerAccount();
+      customerAccess.reset();
+      customerAccountStatus.textContent = '';
+      customerAccount.showModal();
+    }
+    function onCustomerAccountChanged(account) {
+      const uid = account?.uid || '';
+      if (uid !== customerSessionUid) {
+        customerSessionUid = uid;
+        unwatchOrders?.(); unwatchInvoices?.(); unwatchAvailability?.();
+        orders = []; clientInvoices = []; availability = [];
+      }
+      if (account) {
+        const previous = user.uid === uid || (account.isAnonymous && !user.uid) ? user : {};
+        saveCustomerContact({uid, name:previous.name || account.displayName || '', phone:previous.phone || ''});
+        setSyncNotice(account.isAnonymous ? 'Vincula un correo en Iniciar sesión para ver tu historial en otros dispositivos.' : 'Pedidos y facturas vinculados a tu cuenta.', true);
+        watchOrders(); watchInvoices(); watchAvailability();
+      } else {
+        saveCustomerContact({});
+        setSyncNotice('Inicia sesión para recuperar tus pedidos y facturas.');
+      }
+      refreshCustomerAccount();
+      render();
+    }
+    async function runCustomerAccountAction(action) {
+      if (!window.jonasCloud) { customerAccountStatus.textContent = 'La conexión no está disponible. Inténtalo más tarde.'; return; }
+      const controls = [...customerAccess.querySelectorAll('button'), document.getElementById('portalSignOut')];
+      controls.forEach(button => button.disabled = true);
+      customerAccountStatus.textContent = '';
+      try {
+        await jonasCloud.ready;
+        const auth = jonasCloud.auth;
+        if (action === 'signout') {
+          await auth.signOut();
+          refreshCustomerAccount();
+          customerAccountStatus.textContent = 'Sesión cerrada.';
+          return;
+        }
+        if (!customerEmail.reportValidity()) return;
+        const email = customerEmail.value.trim();
+        if (action === 'reset') {
+          await auth.sendPasswordResetEmail(email);
+          customerAccountStatus.textContent = 'Si el correo tiene una cuenta, revisa tu bandeja para restablecer la contraseña.';
+          return;
+        }
+        if (!customerPassword.reportValidity()) return;
+        const password = customerPassword.value;
+        const account = auth.currentUser;
+        if (action === 'signin' && account?.isAnonymous) {
+          customerAccountStatus.textContent = 'Este navegador tiene un acceso local. Vincula primero un correo a ese historial.';
+          return;
+        }
+        if (action === 'signin') {
+          await auth.signInWithEmailAndPassword(email, password);
+        } else if (account?.isAnonymous) {
+          const credential = jonasCloud.firebase.auth.EmailAuthProvider.credential(email, password);
+          const linked = await account.linkWithCredential(credential);
+          onCustomerAccountChanged(linked.user);
+        } else if (!account) {
+          await auth.createUserWithEmailAndPassword(email, password);
+        }
+        customerPassword.value = '';
+        refreshCustomerAccount();
+        customerAccountStatus.textContent = 'Tu cuenta está lista para usar en otros dispositivos.';
+      } catch (error) {
+        const messages = {
+          'auth/email-already-in-use':'Ese correo ya pertenece a otra cuenta. Usa otro correo para vincular este historial.',
+          'auth/credential-already-in-use':'Ese correo ya está vinculado a otra cuenta.',
+          'auth/weak-password':'Usa una contraseña de al menos seis caracteres.',
+          'auth/invalid-login-credentials':'No se pudo iniciar sesión. Revisa tu correo y contraseña.',
+          'auth/operation-not-allowed':'El acceso por correo todavía no está disponible.'
+        };
+        customerAccountStatus.textContent = messages[error.code] || 'No se pudo completar la operación. Revisa tus datos o la conexión.';
+      } finally {
+        controls.forEach(button => button.disabled = false);
+      }
+    }
+    function startCustomerAccount() {
+      customerAccess.addEventListener('submit', event=>{event.preventDefault();runCustomerAccountAction('signin');});
+      document.getElementById('portalLink').onclick = () => runCustomerAccountAction('link');
+      document.getElementById('portalReset').onclick = () => runCustomerAccountAction('reset');
+      document.getElementById('portalSignOut').onclick = () => runCustomerAccountAction('signout');
+      document.getElementById('portalContact').onclick = () => {
+        customerAccount.close();
+        document.getElementById('clientName').value = user.name || '';
+        document.getElementById('clientPhone').value = user.phone || '';
+        modal.classList.add('show');
+      };
+      document.getElementById('accessForm').addEventListener('submit',async event => {
+        event.preventDefault();
+        const name = document.getElementById('clientName').value.trim();
+        const phone = document.getElementById('clientPhone').value.trim();
+        if (!name || !phone) return;
+        const button = event.currentTarget.querySelector('[type=submit]');
+        button.disabled = true;
+        try {
+          await jonasCloud.ready;
+          const account = jonasCloud.auth.currentUser || (await jonasCloud.auth.signInAnonymously()).user;
+          saveCustomerContact({uid:account.uid,name,phone});
+          modal.classList.remove('show');
+          render();
+        } catch {
+          alert('No se pudo guardar tu acceso. Revisa la conexión.');
+        } finally {
+          button.disabled = false;
+        }
+      });
+      if (window.jonasCloud) jonasCloud.ready.then(() => jonasCloud.auth.onAuthStateChanged(onCustomerAccountChanged));
+    }
+    let unwatchOrders=null;function watchOrders(){if(!window.jonasCloud||!jonasCloud.auth.currentUser)return;const uid=jonasCloud.auth.currentUser.uid;unwatchOrders?.();unwatchOrders=jonasCloud.db.collection('orders').where('clientId','==',uid).onSnapshot(snapshot=>{if(jonasCloud.auth.currentUser?.uid!==uid)return;orders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));restoreCustomerContact(orders);if(tab==='visits')visits()},()=>setSyncNotice('No se pudo leer la agenda privada. Inténtalo de nuevo más tarde.'))}
+    let unwatchInvoices=null;function watchInvoices(){if(!window.jonasCloud||!jonasCloud.auth.currentUser)return;const uid=jonasCloud.auth.currentUser.uid;unwatchInvoices?.();unwatchInvoices=jonasCloud.db.collection('invoices').where('clientId','==',uid).onSnapshot(snapshot=>{if(jonasCloud.auth.currentUser?.uid!==uid)return;clientInvoices=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));if(tab==='invoices')invoices()},()=>setSyncNotice('Los pedidos están conectados, pero las facturas aún no se pudieron cargar.'))}
     let unwatchAvailability=null;function watchAvailability(){if(!window.jonasCloud||!jonasCloud.auth.currentUser)return;unwatchAvailability?.();unwatchAvailability=jonasCloud.db.collection('availability').onSnapshot(snapshot=>{availability=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));if(tab==='home')home()},()=>setSyncNotice('No se pudo cargar el calendario disponible. Inténtalo de nuevo más tarde.'))}
-    const modal=document.getElementById('modalWrap');const paymentModal=document.getElementById('paymentWrap');const claimModal=document.getElementById('claimWrap');document.getElementById('accessButton').addEventListener('click',()=>{document.getElementById('clientName').value=user.name||'';document.getElementById('clientPhone').value=user.phone||'';modal.classList.add('show')});document.getElementById('cancelButton').addEventListener('click',()=>modal.classList.remove('show'));document.getElementById('cancelPaymentButton').addEventListener('click',()=>paymentModal.classList.remove('show'));document.getElementById('cancelClaimButton').addEventListener('click',()=>claimModal.classList.remove('show'));document.getElementById('claimForm').addEventListener('submit',async ev=>{ev.preventDefault();const button=document.getElementById('submitClaimButton');button.disabled=true;button.textContent='Enviando…';try{await jonasCloud.db.collection('claims').add({clientId:jonasCloud.auth.currentUser.uid,client:user.name,phone:user.phone,subject:document.getElementById('claimSubject').value.trim(),description:document.getElementById('claimDescription').value.trim(),status:'Pendiente',date:new Date().toLocaleDateString('es-DO'),createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()});claimModal.classList.remove('show');ev.target.reset();alert('Reclamación enviada correctamente a Jonas Clima Pro.')}catch{alert('No se pudo enviar la reclamación todavía. Inténtalo otra vez.')}finally{button.disabled=false;button.textContent='Enviar reclamación'}});document.getElementById('accessForm').addEventListener('submit',async ev=>{ev.preventDefault();const name=document.getElementById('clientName').value.trim();const phone=document.getElementById('clientPhone').value.trim();try{if(!jonasCloud.auth.currentUser)await jonasCloud.auth.signInAnonymously();user={name,phone};localStorage.setItem('jonas-clima-clientes-user',JSON.stringify(user));modal.classList.remove('show');render()}catch{alert('No se pudo crear el acceso. Inténtalo de nuevo.')}});if(window.jonasCloud)jonasCloud.auth.onAuthStateChanged(account=>{if(account){localStorage.setItem('jonas-clima-clientes-user',JSON.stringify(user));setSyncNotice('Conexión segura activada. Tus pedidos, facturas, calendario y reclamaciones están vinculados con Jonas Clima Pro.',true);watchOrders();watchInvoices();watchAvailability()}else{unwatchOrders?.();orders=[];unwatchInvoices?.();clientInvoices=[];unwatchAvailability?.();availability=[];setSyncNotice('Escribe tu nombre y teléfono para enviar pedidos de forma segura a la agenda de Jonas Clima Pro.')}});document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;render()}));if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));render();
+    const modal=document.getElementById('modalWrap');const paymentModal=document.getElementById('paymentWrap');const claimModal=document.getElementById('claimWrap');document.getElementById('accessButton').addEventListener('click',openCustomerAccount);document.getElementById('cancelButton').addEventListener('click',()=>modal.classList.remove('show'));document.getElementById('cancelPaymentButton').addEventListener('click',()=>paymentModal.classList.remove('show'));document.getElementById('cancelClaimButton').addEventListener('click',()=>claimModal.classList.remove('show'));document.getElementById('claimForm').addEventListener('submit',async ev=>{ev.preventDefault();const button=document.getElementById('submitClaimButton');button.disabled=true;button.textContent='Enviando…';try{await jonasCloud.db.collection('claims').add({clientId:jonasCloud.auth.currentUser.uid,client:user.name,phone:user.phone,subject:document.getElementById('claimSubject').value.trim(),description:document.getElementById('claimDescription').value.trim(),status:'Pendiente',date:new Date().toLocaleDateString('es-DO'),createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()});claimModal.classList.remove('show');ev.target.reset();alert('Reclamación enviada correctamente a Jonas Clima Pro.')}catch{alert('No se pudo enviar la reclamación todavía. Inténtalo otra vez.')}finally{button.disabled=false;button.textContent='Enviar reclamación'}});startCustomerAccount();document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;render()}));if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));render();
   </script>
 </body>
 </html>
