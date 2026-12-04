@@ -1,5 +1,11 @@
 const form = document.getElementById("solicitud");
 
+for (const card of document.querySelectorAll("[data-service]")) {
+  card.addEventListener("click", () => {
+    form.elements.servicio.value = card.dataset.service;
+  });
+}
+
 form.elements.nombre.addEventListener("input", () => {
   form.elements.nombre.setCustomValidity("");
 });

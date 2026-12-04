@@ -7,41 +7,45 @@
   <meta name="theme-color" content="#090f20">
   <title>Servicios | Jonas Clima Pro</title>
   <link rel="icon" href="../icon.svg">
-  <link rel="stylesheet" href="estilos.css?v=6">
-  <script src="cotizacion.js?v=3" defer></script>
+  <link rel="stylesheet" href="estilos.css?v=7">
+  <script src="cotizacion.js?v=4" defer></script>
 </head>
 <body>
-  <header class="wrap top">
+  <header class="masthead"><div class="wrap top">
     <a class="brand" href="#inicio"><img src="../jonas-clima-pro-icon.png" width="44" height="44" alt="">Jonas Clima Pro</a>
     <a class="portal" href="../clientes/">Abrir app de clientes</a>
-  </header>
+  </div></header>
   <main id="inicio">
-    <section class="hero" aria-labelledby="titulo">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="location">Bonao, República Dominicana</p>
-          <h1 id="titulo">Instalación y mantenimiento de aires acondicionados</h1>
-          <p class="intro">Agenda un servicio o cuéntanos qué está pasando con tu equipo.</p>
-          <div class="actions">
-            <a class="button secondary whatsapp" href="https://wa.me/18298625380"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linejoin="round" d="M21 11.7a9 9 0 0 1-13.4 7.9L3 21l1.4-4.6A9 9 0 1 1 21 11.7Z"/><path fill="currentColor" stroke="none" d="M8.8 7.3c-.6-.3-1.4.4-1.5 1.3-.2 2.2 2.8 5.7 5.5 6.6 1.7.6 3 .1 3.2-1.1.1-.4-.2-.6-.5-.8l-1.6-.8c-.3-.1-.5 0-.7.2l-.6.7c-1.3-.6-2.3-1.6-3-2.8l.5-.6c.2-.2.2-.4.1-.7l-.7-1.5c-.1-.3-.4-.5-.7-.5Z"/></svg>Escríbenos por WhatsApp</a>
-            <a class="button secondary" href="#cotizacion"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3.5-2.1L12 21l-3.5-2.1L5 21zM8.5 8h7M8.5 12h7M8.5 15.5H12"/></svg>Pide tu cotización</a>
-          </div>
-        </div>
-        <img class="hero-logo" src="../jonas-clima-pro-logo.jpeg" width="493" height="432" alt="Jonas Clima Pro" fetchpriority="high">
-      </div>
-    </section>
     <section class="wrap section" aria-labelledby="servicios">
-      <h2 id="servicios">Servicios</h2>
+      <div class="section-intro">
+        <p class="location">Bonao, República Dominicana</p>
+        <h1 id="servicios">¿Qué servicio necesitas?</h1>
+      </div>
       <div class="cards">
-        <article><h3>Instalación de aire</h3><p>Montaje de unidades interior y exterior, conexión y prueba de funcionamiento.</p></article>
-        <article><h3>Mantenimiento de aire y nevera</h3><p>Limpieza y revisión general de aires acondicionados y neveras.</p></article>
-        <article><h3>Diagnóstico de aire</h3><p>Revisión de equipos que enfrían poco, gotean o se apagan para identificar la causa.</p></article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Instalación de aire">
+            <span class="service-photo instalacion" aria-hidden="true"></span>
+            <div class="card-copy"><h2>Instalación de aire</h2><p>Montaje, conexión y prueba de funcionamiento.</p></div>
+          </a>
+        </article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Mantenimiento de aire y nevera">
+            <span class="service-photo mantenimiento" aria-hidden="true"></span>
+            <div class="card-copy"><h2>Mantenimiento de aire y nevera</h2><p>Limpieza y revisión general del equipo.</p></div>
+          </a>
+        </article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Diagnóstico de aire">
+            <span class="service-photo diagnostico" aria-hidden="true"></span>
+            <div class="card-copy"><h2>Diagnóstico de aire</h2><p>Identificamos por qué tu equipo enfría poco, gotea o se apaga.</p></div>
+          </a>
+        </article>
       </div>
     </section>
     <section class="quote" aria-labelledby="cotizacion">
       <div class="wrap quote-grid">
         <div>
-          <h2 id="cotizacion">Pide tu cotización</h2>
+          <h2 id="cotizacion"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3.5-2.1L12 21l-3.5-2.1L5 21zM8.5 8h7M8.5 12h7M8.5 15.5H12"/></svg>Pide tu cotización</h2>
           <p>Cuéntanos qué necesitas. Se abrirá WhatsApp con tu solicitud lista para enviar.</p>
         </div>
         <form id="solicitud">
@@ -95,8 +99,11 @@
             </select>
           </label>
           <label>Sector o localidad (opcional) <input name="sector" maxlength="120" placeholder="Ejemplo: Los Jardines, Bonao"></label>
-          <label>Detalles del trabajo <textarea name="detalles" rows="4" maxlength="600" placeholder="Ejemplo: mi aire dejó de enfriar"></textarea></label>
-          <button class="button" type="submit">Continuar en WhatsApp</button>
+          <label class="details">Detalles del trabajo <textarea name="detalles" rows="4" maxlength="600" placeholder="Ejemplo: mi aire dejó de enfriar"></textarea></label>
+          <div class="actions">
+            <button class="button" type="submit">Continuar en WhatsApp</button>
+            <a class="button secondary whatsapp" href="https://wa.me/18298625380"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linejoin="round" d="M21 11.7a9 9 0 0 1-13.4 7.9L3 21l1.4-4.6A9 9 0 1 1 21 11.7Z"/><path fill="currentColor" stroke="none" d="M8.8 7.3c-.6-.3-1.4.4-1.5 1.3-.2 2.2 2.8 5.7 5.5 6.6 1.7.6 3 .1 3.2-1.1.1-.4-.2-.6-.5-.8l-1.6-.8c-.3-.1-.5 0-.7.2l-.6.7c-1.3-.6-2.3-1.6-3-2.8l.5-.6c.2-.2.2-.4.1-.7l-.7-1.5c-.1-.3-.4-.5-.7-.5Z"/></svg>Escríbenos por WhatsApp</a>
+          </div>
           <noscript><p><a href="https://wa.me/18298625380">Pide tu cotización directamente por WhatsApp</a></p></noscript>
         </form>
       </div>
