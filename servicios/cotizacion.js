@@ -13,6 +13,20 @@ const installationRates = {
   "3": "Requiere evaluación",
 };
 
+const serviceRates = {
+  "Mantenimiento de aire": "RD$1,500",
+  "Mantenimiento de nevera": "RD$1,800",
+  "Diagnóstico de aire": "RD$600",
+  "Chequeo de nevera": "RD$500",
+  "Chequeo de freezer": "RD$400",
+};
+
+function quotedAmount() {
+  return service.value === installation
+    ? installationRates[floor.value]
+    : serviceRates[service.value];
+}
+
 function updateSummary() {
   const isInstallation = service.value === installation;
   summary.hidden = !service.value;
@@ -22,9 +36,7 @@ function updateSummary() {
   if (!isInstallation) floor.value = "";
 
   summaryService.textContent = service.value;
-  summaryAmount.textContent = isInstallation
-    ? installationRates[floor.value] || "Selecciona el piso"
-    : "Por confirmar";
+  summaryAmount.textContent = quotedAmount() || (isInstallation ? "Selecciona el piso" : "Por confirmar");
 }
 
 service.addEventListener("change", updateSummary);
@@ -64,8 +76,9 @@ form.addEventListener("submit", (event) => {
   ];
   if (service.value === installation) {
     message.push(`Piso de la unidad exterior: ${floor.selectedOptions[0].textContent}`);
-    message.push(`Importe: ${installationRates[floor.value]}`);
   }
+  const amount = quotedAmount();
+  if (amount) message.push(`Importe: ${amount}`);
   if (phone) message.push(`Teléfono: ${phone}`);
   if (province) message.push(`Provincia: ${province}`);
   if (sector) message.push(`Sector o localidad: ${sector}`);
