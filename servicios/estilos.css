@@ -131,3 +131,12 @@ textarea { resize: vertical; }
 }
 .nevera-photo { background-position: 42% 43%; }
 .freezer-photo { background-position: 84% 68%; }
+
+.quote-summary { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: .7rem; overflow: hidden; }
+.quote-summary header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; padding: .8rem 1rem; background: linear-gradient(115deg, var(--blue), var(--navy)); color: #fff; }
+.quote-summary h3 { margin: 0; font-size: 1.15rem; }
+.summary-content { padding: .9rem 1rem; }
+.summary-content [hidden] { display: none; }
+.summary-totals { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem 1rem; margin: .65rem 0 0; }
+.summary-totals dd { margin: 0; text-align: right; font-weight: 700; }
+.summary-totals dd:last-child { color: var(--blue); }

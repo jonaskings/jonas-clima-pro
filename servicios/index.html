@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#090f20">
   <title>Servicios | Jonas Clima Pro</title>
   <link rel="icon" href="../icon.svg">
-  <link rel="stylesheet" href="estilos.css?v=11">
-  <script src="cotizacion.js?v=4" defer></script>
+  <link rel="stylesheet" href="estilos.css?v=12">
+  <script src="cotizacion.js?v=5" defer></script>
 </head>
 <body>
   <header class="masthead"><div class="wrap top">
@@ -72,6 +72,23 @@
           <p>Cuéntanos qué necesitas. Se abrirá WhatsApp con tu solicitud lista para enviar.</p>
         </div>
         <form id="solicitud">
+          <section class="quote-summary" aria-labelledby="resumen-titulo" hidden>
+            <header><h3 id="resumen-titulo">Resumen de cotización</h3><span>Jonas Clima Pro</span></header>
+            <div class="summary-content">
+              <label id="nivel-instalacion" hidden>Piso de la unidad exterior
+                <select name="piso" disabled>
+                  <option value="">Selecciona el piso</option>
+                  <option value="1">Primer piso</option>
+                  <option value="2">Segundo piso</option>
+                  <option value="3">Tercer piso en adelante</option>
+                </select>
+              </label>
+              <dl class="summary-totals" aria-live="polite">
+                <dt>Servicio</dt><dd id="resumen-servicio"></dd>
+                <dt>Importe</dt><dd id="resumen-importe"></dd>
+              </dl>
+            </div>
+          </section>
           <label>Tu nombre <input name="nombre" autocomplete="name" required maxlength="100"></label>
           <label>Servicio
             <select name="servicio" required>
