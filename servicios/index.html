@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-DO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Instalación, mantenimiento y diagnóstico de aires acondicionados. Solicita una cotización a Jonas Clima Pro.">
+  <meta name="theme-color" content="#090f20">
+  <title>Servicios | Jonas Clima Pro</title>
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="cotizacion.js" defer></script>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="#inicio"><img src="../jonas-clima-pro-icon.png" width="44" height="44" alt="">Jonas Clima Pro</a>
+    <a class="portal" href="../clientes/">Abrir app de clientes</a>
+  </header>
+  <main id="inicio">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="location">Bonao, República Dominicana</p>
+          <h1 id="titulo">Instalación y mantenimiento de aires acondicionados</h1>
+          <p class="intro">Agenda un servicio o cuéntanos qué está pasando con tu equipo.</p>
+          <div class="actions">
+            <a class="button" href="https://wa.me/18298625380">Escríbenos por WhatsApp</a>
+            <a class="button secondary" href="#cotizacion">Pide tu cotización</a>
+          </div>
+        </div>
+        <img class="hero-logo" src="../jonas-clima-pro-logo.jpeg" alt="" fetchpriority="high">
+      </div>
+    </section>
+    <section class="wrap section" aria-labelledby="servicios">
+      <h2 id="servicios">Servicios</h2>
+      <div class="cards">
+        <article><h3>Instalación</h3><p>Montaje de unidades interior y exterior, conexión y prueba de funcionamiento.</p></article>
+        <article><h3>Mantenimiento</h3><p>Limpieza de filtros, serpentines y drenaje, con revisión general del equipo.</p></article>
+        <article><h3>Diagnóstico</h3><p>Revisión de equipos que enfrían poco, gotean o se apagan para identificar la causa.</p></article>
+      </div>
+    </section>
+    <section class="quote" aria-labelledby="cotizacion">
+      <div class="wrap quote-grid">
+        <div>
+          <h2 id="cotizacion">Pide tu cotización</h2>
+          <p>Cuéntanos qué necesitas. Se abrirá WhatsApp con tu solicitud lista para enviar.</p>
+        </div>
+        <form id="solicitud">
+          <label>Tu nombre <input name="nombre" autocomplete="name" required maxlength="100"></label>
+          <label>Servicio
+            <select name="servicio" required>
+              <option value="">Selecciona un servicio</option>
+              <option>Instalación</option><option>Mantenimiento</option><option>Diagnóstico</option>
+            </select>
+          </label>
+          <label>Detalles del trabajo <textarea name="detalles" rows="4" maxlength="600" placeholder="Ejemplo: mi aire dejó de enfriar y estoy en Bonao"></textarea></label>
+          <button class="button" type="submit">Continuar en WhatsApp</button>
+          <noscript><p><a href="https://wa.me/18298625380">Pide tu cotización directamente por WhatsApp</a></p></noscript>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot"><span>Jonas Clima Pro</span><nav aria-label="Accesos a la plataforma"><a href="../clientes/">App de clientes</a><a href="../">Facturación</a></nav></footer>
+</body>
+</html>
