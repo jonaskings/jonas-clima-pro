@@ -24,7 +24,7 @@ a { color: inherit; }
 .location { color: #245788; font-weight: 650; margin: 0 0 .45rem; }
 h1, h2, h3, p { margin-top: 0; }
 h1 { font-size: clamp(2.15rem, 6vw, 4rem); line-height: 1.07; letter-spacing: -.055em; margin-bottom: 0; }
-.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
 .cards article { display: flex; }
 .service-card {
   width: 100%;
@@ -82,7 +82,10 @@ textarea { resize: vertical; }
   isolation: isolate;
   overflow: hidden;
   padding-block: clamp(3rem, 7vw, 5.5rem) clamp(4rem, 8vw, 6.5rem);
-  background: #fff;
+  color: #fff;
+  background: linear-gradient(90deg, #061c36f5 0%, #08254bd9 36%, #08254b38 100%),
+              url("servicios.webp") left 39% / 300% auto no-repeat,
+              #08254b;
 }
 .welcome::before, .welcome::after {
   content: "";
@@ -104,19 +107,9 @@ textarea { resize: vertical; }
   border-radius: 58% 22% 0 0 / 94% 40% 0 0;
   box-shadow: 0 -.45rem #2d85cb, 0 -.75rem #a8d7f7;
 }
-.welcome-grid {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  align-items: center;
-  gap: clamp(1.4rem, 5vw, 4rem);
-}
+.welcome-copy { max-width: 43rem; }
+.welcome .location { color: #c5e1ff; }
 .welcome h1 { margin-bottom: 1.3rem; }
-.welcome-photo {
-  aspect-ratio: 4 / 3;
-  border-radius: 1.1rem;
-  background: #e8f3fd url("servicios.webp") left center / 300% auto no-repeat;
-  box-shadow: 0 .75rem 2rem #08254b22;
-}
 .section-intro h2 {
   margin: 0;
   font-size: clamp(1.85rem, 5vw, 3rem);
@@ -125,23 +118,16 @@ textarea { resize: vertical; }
 }
 .site-footer { border-radius: 28% 8% 0 0 / 24% 12% 0 0; }
 @media (max-width: 44rem) {
-  .welcome-grid { grid-template-columns: 1fr; }
-  .welcome-photo { aspect-ratio: 16 / 9; }
+  .welcome {
+    background: linear-gradient(90deg, #061c36e8, #08254b91),
+                url("servicios.webp") left 39% / max(300%, 90rem) auto no-repeat,
+                #08254b;
+  }
 }
 
-.refrigeration-card:hover { background: var(--blue); }
-.refrigeration-photo {
-  background: #d7eafd url("nevera-freezer.webp") center / cover no-repeat;
+.nevera-photo, .freezer-photo {
+  background-image: url("nevera-freezer.webp");
+  background-size: max(280%, 15rem) auto;
 }
-.equipment-options { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
-.equipment-options a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: .35rem .65rem;
-  border: 1px solid #a9c4e4;
-  border-radius: .45rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-.equipment-options a:hover { background: #063a76; }
+.nevera-photo { background-position: 42% 43%; }
+.freezer-photo { background-position: 84% 68%; }

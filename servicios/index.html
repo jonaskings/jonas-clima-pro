@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#090f20">
   <title>Servicios | Jonas Clima Pro</title>
   <link rel="icon" href="../icon.svg">
-  <link rel="stylesheet" href="estilos.css?v=9">
+  <link rel="stylesheet" href="estilos.css?v=10">
   <script src="cotizacion.js?v=4" defer></script>
 </head>
 <body>
@@ -17,7 +17,7 @@
   </div></header>
   <main id="inicio">
     <section class="welcome" aria-labelledby="bienvenida">
-      <div class="wrap welcome-grid">
+      <div class="wrap">
         <div class="welcome-copy">
           <p class="location">Bonao, República Dominicana</p>
           <h1 id="bienvenida">Instalación y mantenimiento de aires acondicionados</h1>
@@ -26,7 +26,6 @@
             <a class="button" href="#cotizacion">Pide tu cotización</a>
           </div>
         </div>
-        <div class="welcome-photo" aria-hidden="true"></div>
       </div>
     </section>
     <section class="wrap section" aria-labelledby="servicios">
@@ -53,17 +52,16 @@
           </a>
         </article>
         <article>
-          <div class="service-card refrigeration-card">
-            <span class="service-photo refrigeration-photo" aria-hidden="true"></span>
-            <div class="card-copy">
-              <h3>Chequeo de neveras y freezers</h3>
-              <p>Revisamos fallas de enfriamiento y congelación.</p>
-              <div class="equipment-options">
-                <a href="#cotizacion" data-service="Diagnóstico de nevera">Nevera</a>
-                <a href="#cotizacion" data-service="Chequeo de freezer">Freezer</a>
-              </div>
-            </div>
-          </div>
+          <a class="service-card" href="#cotizacion" data-service="Chequeo de nevera">
+            <span class="service-photo nevera-photo" aria-hidden="true"></span>
+            <div class="card-copy"><h3>Chequeo de nevera</h3><p>Revisamos por qué tu nevera no enfría bien.</p></div>
+          </a>
+        </article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Chequeo de freezer">
+            <span class="service-photo freezer-photo" aria-hidden="true"></span>
+            <div class="card-copy"><h3>Chequeo de freezer</h3><p>Revisamos fallas de congelación.</p></div>
+          </a>
         </article>
       </div>
     </section>
@@ -81,7 +79,7 @@
               <option>Instalación de aire</option>
               <option>Mantenimiento de aire y nevera</option>
               <option>Diagnóstico de aire</option>
-              <option>Diagnóstico de nevera</option>
+              <option>Chequeo de nevera</option>
               <option>Chequeo de freezer</option>
             </select>
           </label>
