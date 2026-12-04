@@ -42,12 +42,13 @@ h1 { font-size: clamp(2.15rem, 6vw, 4rem); line-height: 1.07; letter-spacing: -.
 .service-photo {
   display: block;
   aspect-ratio: 2 / 1;
-  background: #d7eafd url("servicios.webp") no-repeat;
-  background-size: 300% auto;
+  background: #e3edf5 center / auto 94% no-repeat;
 }
-.instalacion { background-position: left center; }
-.mantenimiento { background-position: center; }
-.diagnostico { background-position: right center; }
+.instalacion { background-image: url("instalacion.webp"); }
+.mantenimiento { background-image: url("mantenimiento.webp"); }
+.diagnostico { background-image: url("diagnostico.webp"); }
+.nevera-photo { background-image: url("nevera-dos-puertas.webp"); background-size: contain; }
+.freezer-photo { background-image: url("freezer.webp"); background-size: contain; }
 .card-copy { padding: .9rem 1rem 1rem; }
 .card-copy h3 { font-size: clamp(1.05rem, 2.15vw, 1.35rem); line-height: 1.2; margin-bottom: .35rem; }
 .card-copy p { margin: 0; color: #e2efff; }
@@ -73,7 +74,7 @@ textarea { resize: vertical; }
   .wrap { width: calc(100% - 2rem); }
   .cards, form { grid-template-columns: 1fr; }
   .service-card { display: grid; grid-template-columns: minmax(5.5rem, 30%) 1fr; }
-  .service-photo { height: 100%; aspect-ratio: auto; background-size: max(300%, 22rem) auto; }
+  .service-photo { height: 100%; aspect-ratio: auto; background-size: contain; }
   .actions .button { flex: 1 1 14rem; }
 }
 
@@ -124,13 +125,6 @@ textarea { resize: vertical; }
                 #08254b;
   }
 }
-
-.nevera-photo, .freezer-photo {
-  background-image: url("nevera-freezer.webp");
-  background-size: max(280%, 15rem) auto;
-}
-.nevera-photo { background-position: 42% 43%; }
-.freezer-photo { background-position: 84% 68%; }
 
 .quote-summary { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: .7rem; overflow: hidden; }
 .quote-summary header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; padding: .8rem 1rem; background: linear-gradient(115deg, var(--blue), var(--navy)); color: #fff; }
