@@ -1,0 +1,28 @@
+const form = document.getElementById("solicitud");
+
+form.elements.nombre.addEventListener("input", () => {
+  form.elements.nombre.setCustomValidity("");
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const fields = new FormData(form);
+  const name = fields.get("nombre").trim();
+  if (!name) {
+    form.elements.nombre.setCustomValidity("Escribe tu nombre.");
+    form.elements.nombre.reportValidity();
+    return;
+  }
+
+  const details = fields.get("detalles").trim();
+  const message = [
+    "Hola, Jonas Clima Pro. Quiero solicitar una cotización.",
+    `Nombre: ${name}`,
+    `Servicio: ${fields.get("servicio")}`,
+  ];
+  if (details) message.push(`Detalles: ${details}`);
+
+  const whatsapp = new URL("https://wa.me/18298625380");
+  whatsapp.searchParams.set("text", message.join("\n"));
+  window.location.assign(whatsapp.href);
+});
