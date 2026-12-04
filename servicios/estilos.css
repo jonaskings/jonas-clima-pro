@@ -83,8 +83,8 @@ textarea { resize: vertical; }
   overflow: hidden;
   padding-block: clamp(3rem, 7vw, 5.5rem) clamp(4rem, 8vw, 6.5rem);
   color: #fff;
-  background: linear-gradient(90deg, #061c36f5 0%, #08254bd9 36%, #08254b38 100%),
-              url("servicios.webp") left 39% / 300% auto no-repeat,
+  background: linear-gradient(90deg, #061c36f0 0%, #08254bc9 40%, #08254b14 78%),
+              url("portada-aire.webp") center 42% / cover no-repeat,
               #08254b;
 }
 .welcome::before, .welcome::after {
@@ -120,7 +120,7 @@ textarea { resize: vertical; }
 @media (max-width: 44rem) {
   .welcome {
     background: linear-gradient(90deg, #061c36e8, #08254b91),
-                url("servicios.webp") left 39% / max(300%, 90rem) auto no-repeat,
+                url("portada-aire.webp") 73% 42% / cover no-repeat,
                 #08254b;
   }
 }
