@@ -79,9 +79,8 @@ h3 { margin-bottom: .5rem; font-size: 1.3rem; }
 .button:hover { background: #153aab; }
 .actions .button { gap: .55rem; }
 .actions svg { flex: none; }
-.button.whatsapp { background: #25d366; color: #082616; }
-.button.whatsapp:hover { background: #20ba5a; }
-.secondary { background: transparent; border-color: #9abdf9; }
+.button.whatsapp svg { color: #25d366; }
+.secondary { background: #123c70; border-color: #9abdf9; }
 .secondary:hover { background: #193865; }
 :focus-visible { outline: 3px solid #408eff; outline-offset: 4px; }
 .section, .quote-grid { padding-block: clamp(2.75rem, 6vw, 5rem); }

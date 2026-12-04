@@ -14,12 +14,14 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
+  const sector = fields.get("sector").trim();
   const details = fields.get("detalles").trim();
   const message = [
     "Hola, Jonas Clima Pro. Quiero solicitar una cotización.",
     `Nombre: ${name}`,
     `Servicio: ${fields.get("servicio")}`,
   ];
+  if (sector) message.push(`Sector o localidad: ${sector}`);
   if (details) message.push(`Detalles: ${details}`);
 
   const whatsapp = new URL("https://wa.me/18298625380");
