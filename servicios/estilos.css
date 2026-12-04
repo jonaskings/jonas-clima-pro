@@ -68,7 +68,7 @@ h1 { margin-bottom: 1.25rem; font-size: clamp(2.2rem, 5vw, 4.15rem); line-height
 h2 { font-size: clamp(1.85rem, 4vw, 2.75rem); line-height: 1.1; letter-spacing: -.035em; }
 h3 { margin-bottom: .5rem; font-size: 1.3rem; }
 .intro { color: #d0def5; margin-bottom: 1.75rem; }
-.hero-logo { display: block; width: 100%; max-width: 25rem; height: auto; justify-self: center; mix-blend-mode: screen;
+.hero-logo { display: block; width: 100%; max-width: 25rem; height: auto; justify-self: center; filter: contrast(1.08); mix-blend-mode: screen;
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
               linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
   mask-composite: intersect;
