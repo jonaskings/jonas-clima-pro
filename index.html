@@ -103,7 +103,8 @@
     };
     const copy = (value) => JSON.parse(JSON.stringify(value));
     let state; try { state = JSON.parse(localStorage.getItem('jonas-clima-pro')) || copy(defaults); } catch { state = copy(defaults); }
-    if (!Array.isArray(state.invoices)) state.invoices = [];
+    if (!state || typeof state !== 'object' || Array.isArray(state)) state=copy(defaults);
+    for(const key of ['clients','appointments','diagnostics','invoices','claims']) if(!Array.isArray(state[key])) state[key]=[];
     if (!Array.isArray(state.claims)) state.claims = [];
     state.appointments.forEach(item=>{if(item.status==='Confirmada')item.status='Recibido'});
     if (!state.settings) state.settings = { theme:'azul', background:'claro', textSize:'normal' };
@@ -292,7 +293,7 @@
       claim: [['client','Cliente *','Nombre del cliente','text'],['subject','Asunto *','Ej. Incidencia con la instalación','text'],['description','Detalle *','Describe la reclamación','textarea']]
     };
     function openModal(type, preset = {}) {
-      modalType = type; modalPreset = preset; const titles = {appointment:'Nueva cita',availability:'Publicar disponibilidad',client:'Nuevo cliente',diagnostic:'Nuevo diagnóstico',invoice:preset.editInvoiceId?'Editar factura':'Crear factura',claim:'Nueva reclamación',session:'Conectar agenda'}; document.getElementById('modalTitle').textContent = titles[type];
+      modalType = type; modalPreset = {...preset}; if(type==='invoice'&&!preset.editInvoiceId) modalPreset.draftId=crypto.randomUUID(); const titles = {appointment:'Nueva cita',availability:'Publicar disponibilidad',client:'Nuevo cliente',diagnostic:'Nuevo diagnóstico',invoice:preset.editInvoiceId?'Editar factura':'Crear factura',claim:'Nueva reclamación',session:'Conectar agenda'}; document.getElementById('modalTitle').textContent = titles[type];
       form.innerHTML = fields[type].map(([name,label,placeholder,input]) => `<div class="field"><label for="${name}">${label}</label>${input === 'textarea' ? `<textarea id="${name}" name="${name}" placeholder="${placeholder}"></textarea>` : `<input id="${name}" name="${name}" type="${input}" placeholder="${placeholder}">`}</div>`).join('') + (type === 'session' ? '<button class="action-button secondary" id="resetPasswordButton" type="button">Olvidé mi contraseña</button>' : '');
       Object.entries(preset).forEach(([name,value]) => { const input=form.elements.namedItem(name); if(input) input.value=value || ''; });
       if (type === 'invoice') {
@@ -353,11 +354,11 @@
         if(lines.some(item=>!item.description||!Number.isFinite(item.quantity)||item.quantity<=0||!Number.isFinite(item.unitPrice)||item.unitPrice<0)){toast('Revisa la descripción, cantidad y precio de cada concepto');return}
         if(!lines.length){toast('Agrega por lo menos un concepto a la factura');return}
         invoiceDraftLines=lines;const totals=invoiceTotals();const concept=lines.map(item=>item.description).join(' + ');
-        const invoice = {id:modalPreset.editInvoiceId||id,number:modalPreset.number||`F-${new Date().getFullYear()}-${String(state.invoices.length + cloudInvoices.length + 1).padStart(3,'0')}`,client:data.client,phone:data.phone || modalPreset.phone || '',address:data.address||'',ncf:data.ncf||'',dueDate:data.dueDate||'',paymentMethod:data.paymentMethod||'Pendiente',notes:data.notes||'',items:lines,concept,subtotal:totals.subtotal,discount:totals.discount,itbisRate:totals.itbisRate,itbis:totals.itbis,amount:totals.total,status:modalPreset.status||'Pendiente',date:modalPreset.date||new Date().toLocaleDateString('es-DO')};
+        const invoice = {id:modalPreset.editInvoiceId||modalPreset.draftId,number:modalPreset.number||`F-${new Date().getFullYear()}-${modalPreset.draftId.replace(/-/g,'').toUpperCase()}`,client:data.client,phone:data.phone || modalPreset.phone || '',address:data.address||'',ncf:data.ncf||'',dueDate:data.dueDate||'',paymentMethod:data.paymentMethod||'Pendiente',notes:data.notes||'',items:lines,concept,subtotal:totals.subtotal,discount:totals.discount,itbisRate:totals.itbisRate,itbis:totals.itbis,amount:totals.total,status:modalPreset.status||'Pendiente',date:modalPreset.date||new Date().toLocaleDateString('es-DO')};
         if(modalPreset.editInvoiceId){if(modalPreset.remoteId&&(!window.jonasCloud||!cloudUser)){toast('Conecta la cuenta para editar esta factura');return}if(modalPreset.remoteId&&window.jonasCloud&&cloudUser){try{const updated={...invoice,clientId:modalPreset.clientId||'',orderId:modalPreset.orderId||'',updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()};delete updated.id;await jonasCloud.db.collection('invoices').doc(modalPreset.remoteId).update(updated);closeModal();toast('Factura actualizada y sincronizada');return}catch{toast('No se pudo actualizar la factura');return}}const index=state.invoices.findIndex(item=>item.id===modalPreset.editInvoiceId);if(index>=0)state.invoices[index]=invoice;persist();closeModal();render();toast('Factura actualizada');return}
         if (modalPreset.clientId && (!window.jonasCloud || !cloudUser)) { toast('Conecta la cuenta para facturar al cliente'); return; }
         if (window.jonasCloud && cloudUser) {
-          try { await jonasCloud.db.collection('invoices').add({...invoice,clientId:modalPreset.clientId || '',orderId:modalPreset.orderId || '',createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()}); closeModal(); render(); toast(modalPreset.clientId?'Factura enviada al cliente':'Factura guardada en la nube'); return; }
+          try { await jonasCloud.db.collection('invoices').doc(modalPreset.draftId).set({...invoice,clientId:modalPreset.clientId || '',orderId:modalPreset.orderId || '',createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()}); closeModal(); render(); toast(modalPreset.clientId?'Factura enviada al cliente':'Factura guardada en la nube'); return; }
           catch { toast('No se pudo sincronizar la factura'); return; }
         }
         state.invoices.unshift(invoice);
@@ -369,7 +370,7 @@
     document.querySelectorAll('.tab').forEach(button => button.addEventListener('click',()=>{ activeTab=button.dataset.tab; render(); }));
     document.getElementById('headerSettings').addEventListener('click',()=>{ activeTab='settings'; render(); });
     document.getElementById('addButton').addEventListener('click',()=>openModal(activeTab === 'agenda' ? 'appointment' : activeTab === 'clients' ? 'client' : activeTab === 'diagnostics' ? 'diagnostic' : activeTab === 'invoices' ? 'invoice' : 'claim'));
-    document.getElementById('cancelButton').addEventListener('click',closeModal); document.getElementById('saveButton').addEventListener('click',save);
+    document.getElementById('cancelButton').addEventListener('click',closeModal); document.getElementById('saveButton').addEventListener('click',async event=>{const button=event.currentTarget;if(button.disabled)return;button.disabled=true;try{await save()}finally{button.disabled=false}});
     modal.addEventListener('click',e=>{if(e.target === modal) closeModal();});
     document.getElementById('closeInvoicePreview').addEventListener('click',closeInvoicePreview); document.getElementById('printInvoicePreview').addEventListener('click',event=>printInvoice(event.currentTarget.dataset.invoiceId)); document.getElementById('invoicePreviewWrap').addEventListener('click',event=>{if(event.target===event.currentTarget)closeInvoicePreview()});
     function cloudOrderToAppointment(doc) {
