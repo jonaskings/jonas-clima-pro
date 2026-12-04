@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#090f20">
   <title>Servicios | Jonas Clima Pro</title>
   <link rel="icon" href="../icon.svg">
-  <link rel="stylesheet" href="estilos.css?v=7">
+  <link rel="stylesheet" href="estilos.css?v=9">
   <script src="cotizacion.js?v=4" defer></script>
 </head>
 <body>
@@ -16,29 +16,54 @@
     <a class="portal" href="../clientes/">Abrir app de clientes</a>
   </div></header>
   <main id="inicio">
+    <section class="welcome" aria-labelledby="bienvenida">
+      <div class="wrap welcome-grid">
+        <div class="welcome-copy">
+          <p class="location">Bonao, República Dominicana</p>
+          <h1 id="bienvenida">Instalación y mantenimiento de aires acondicionados</h1>
+          <div class="actions">
+            <a class="button" href="#servicios">Ver servicios</a>
+            <a class="button" href="#cotizacion">Pide tu cotización</a>
+          </div>
+        </div>
+        <div class="welcome-photo" aria-hidden="true"></div>
+      </div>
+    </section>
     <section class="wrap section" aria-labelledby="servicios">
       <div class="section-intro">
-        <p class="location">Bonao, República Dominicana</p>
-        <h1 id="servicios">¿Qué servicio necesitas?</h1>
+        <h2 id="servicios">¿Qué servicio necesitas?</h2>
       </div>
       <div class="cards">
         <article>
           <a class="service-card" href="#cotizacion" data-service="Instalación de aire">
             <span class="service-photo instalacion" aria-hidden="true"></span>
-            <div class="card-copy"><h2>Instalación de aire</h2><p>Montaje, conexión y prueba de funcionamiento.</p></div>
+            <div class="card-copy"><h3>Instalación de aire</h3><p>Montaje, conexión y prueba de funcionamiento.</p></div>
           </a>
         </article>
         <article>
           <a class="service-card" href="#cotizacion" data-service="Mantenimiento de aire y nevera">
             <span class="service-photo mantenimiento" aria-hidden="true"></span>
-            <div class="card-copy"><h2>Mantenimiento de aire y nevera</h2><p>Limpieza y revisión general del equipo.</p></div>
+            <div class="card-copy"><h3>Mantenimiento de aire y nevera</h3><p>Limpieza y revisión general del equipo.</p></div>
           </a>
         </article>
         <article>
           <a class="service-card" href="#cotizacion" data-service="Diagnóstico de aire">
             <span class="service-photo diagnostico" aria-hidden="true"></span>
-            <div class="card-copy"><h2>Diagnóstico de aire</h2><p>Identificamos por qué tu equipo enfría poco, gotea o se apaga.</p></div>
+            <div class="card-copy"><h3>Diagnóstico de aire</h3><p>Identificamos por qué tu equipo enfría poco, gotea o se apaga.</p></div>
           </a>
+        </article>
+        <article>
+          <div class="service-card refrigeration-card">
+            <span class="service-photo refrigeration-photo" aria-hidden="true"></span>
+            <div class="card-copy">
+              <h3>Chequeo de neveras y freezers</h3>
+              <p>Revisamos fallas de enfriamiento y congelación.</p>
+              <div class="equipment-options">
+                <a href="#cotizacion" data-service="Diagnóstico de nevera">Nevera</a>
+                <a href="#cotizacion" data-service="Chequeo de freezer">Freezer</a>
+              </div>
+            </div>
+          </div>
         </article>
       </div>
     </section>
