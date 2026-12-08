@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es-DO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Instalación, mantenimiento y diagnóstico de aires acondicionados. Solicita una cotización a Jonas Clima Pro.">
+  <meta name="theme-color" content="#090f20">
+  <title>Servicios | Jonas Clima Pro</title>
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="estilos.css?v=14">
+  <script src="cotizacion.js?v=6" defer></script>
+</head>
+<body>
+  <header class="masthead"><div class="wrap top">
+    <a class="brand" href="#inicio"><img src="../jonas-clima-pro-icon.png" width="44" height="44" alt="">Jonas Clima Pro</a>
+    <a class="portal" href="../clientes/">Abrir app de clientes</a>
+  </div></header>
+  <main id="inicio">
+    <section class="welcome" aria-labelledby="bienvenida">
+      <div class="wrap">
+        <div class="welcome-copy">
+          <p class="location">Bonao, República Dominicana</p>
+          <h1 id="bienvenida">Instalación y mantenimiento de aires acondicionados</h1>
+          <div class="actions">
+            <a class="button" href="#servicios">Ver servicios</a>
+            <a class="button" href="#cotizacion">Pide tu cotización</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" aria-labelledby="servicios">
+      <div class="section-intro">
+        <h2 id="servicios">¿Qué servicio necesitas?</h2>
+      </div>
+      <div class="cards">
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Instalación de aire">
+            <span class="service-photo instalacion" aria-hidden="true"></span>
+            <div class="card-copy"><h3>Instalación de aire</h3><p>Montaje, conexión y prueba de funcionamiento.</p></div>
+          </a>
+        </article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Mantenimiento de aire">
+            <span class="service-photo mantenimiento" aria-hidden="true"></span>
+            <div class="card-copy"><h3>Mantenimiento de aire</h3><p>Limpieza y revisión general del equipo.</p></div>
+          </a>
+        </article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Diagnóstico de aire">
+            <span class="service-photo diagnostico" aria-hidden="true"></span>
+            <div class="card-copy"><h3>Diagnóstico de aire</h3><p>Identificamos por qué tu equipo enfría poco, gotea o se apaga.</p></div>
+          </a>
+        </article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Mantenimiento de nevera">
+            <span class="service-photo nevera-photo" aria-hidden="true"></span>
+            <div class="card-copy"><h3>Mantenimiento de nevera</h3><p>Limpieza y revisión general de la nevera.</p></div>
+          </a>
+        </article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Chequeo de nevera">
+            <span class="service-photo nevera-photo" aria-hidden="true"></span>
+            <div class="card-copy"><h3>Chequeo de nevera</h3><p>Revisamos por qué tu nevera no enfría bien.</p></div>
+          </a>
+        </article>
+        <article>
+          <a class="service-card" href="#cotizacion" data-service="Chequeo de freezer">
+            <span class="service-photo freezer-photo" aria-hidden="true"></span>
+            <div class="card-copy"><h3>Chequeo de freezer</h3><p>Revisamos fallas de congelación.</p></div>
+          </a>
+        </article>
+      </div>
+    </section>
+    <section class="quote" aria-labelledby="cotizacion">
+      <div class="wrap quote-grid">
+        <div>
+          <h2 id="cotizacion"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3.5-2.1L12 21l-3.5-2.1L5 21zM8.5 8h7M8.5 12h7M8.5 15.5H12"/></svg>Pide tu cotización</h2>
+          <p>Cuéntanos qué necesitas. Se abrirá WhatsApp con tu solicitud lista para enviar.</p>
+        </div>
+        <form id="solicitud">
+          <section class="quote-summary" aria-labelledby="resumen-titulo" hidden>
+            <header><h3 id="resumen-titulo">Resumen de cotización</h3><span>Jonas Clima Pro</span></header>
+            <div class="summary-content">
+              <label id="nivel-instalacion" hidden>Piso de la unidad exterior
+                <select name="piso" disabled>
+                  <option value="">Selecciona el piso</option>
+                  <option value="1">Primer piso</option>
+                  <option value="2">Segundo piso</option>
+                  <option value="3">Tercer piso en adelante</option>
+                </select>
+              </label>
+              <dl class="summary-totals" aria-live="polite">
+                <dt>Servicio</dt><dd id="resumen-servicio"></dd>
+                <dt>Importe</dt><dd id="resumen-importe"></dd>
+              </dl>
+            </div>
+          </section>
+          <label>Tu nombre <input name="nombre" autocomplete="name" required maxlength="100"></label>
+          <label>Servicio
+            <select name="servicio" required>
+              <option value="">Selecciona un servicio</option>
+              <option>Instalación de aire</option>
+              <option>Mantenimiento de aire</option>
+              <option>Mantenimiento de nevera</option>
+              <option>Diagnóstico de aire</option>
+              <option>Chequeo de nevera</option>
+              <option>Chequeo de freezer</option>
+            </select>
+          </label>
+          <label>Teléfono (opcional) <input type="tel" name="telefono" autocomplete="tel" maxlength="32"></label>
+          <label>Provincia (opcional)
+            <select name="provincia" autocomplete="address-level1">
+              <option value="">Selecciona una provincia</option>
+              <option>Azua</option>
+              <option>Bahoruco</option>
+              <option>Barahona</option>
+              <option>Dajabón</option>
+              <option>Distrito Nacional</option>
+              <option>Duarte</option>
+              <option>El Seibo</option>
+              <option>Elías Piña</option>
+              <option>Espaillat</option>
+              <option>Hato Mayor</option>
+              <option>Hermanas Mirabal</option>
+              <option>Independencia</option>
+              <option>La Altagracia</option>
+              <option>La Romana</option>
+              <option>La Vega</option>
+              <option>María Trinidad Sánchez</option>
+              <option>Monseñor Nouel</option>
+              <option>Monte Cristi</option>
+              <option>Monte Plata</option>
+              <option>Pedernales</option>
+              <option>Peravia</option>
+              <option>Puerto Plata</option>
+              <option>Samaná</option>
+              <option>San Cristóbal</option>
+              <option>San José de Ocoa</option>
+              <option>San Juan</option>
+              <option>San Pedro de Macorís</option>
+              <option>Sánchez Ramírez</option>
+              <option>Santiago</option>
+              <option>Santiago Rodríguez</option>
+              <option>Santo Domingo</option>
+              <option>Valverde</option>
+            </select>
+          </label>
+          <label>Sector o localidad (opcional) <input name="sector" maxlength="120" placeholder="Ejemplo: Los Jardines, Bonao"></label>
+          <label class="details">Detalles del trabajo <textarea name="detalles" rows="4" maxlength="600" placeholder="Ejemplo: mi aire dejó de enfriar"></textarea></label>
+          <div class="actions">
+            <button class="button" type="submit">Continuar en WhatsApp</button>
+            <a class="button secondary whatsapp" href="https://wa.me/18298625380"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linejoin="round" d="M21 11.7a9 9 0 0 1-13.4 7.9L3 21l1.4-4.6A9 9 0 1 1 21 11.7Z"/><path fill="currentColor" stroke="none" d="M8.8 7.3c-.6-.3-1.4.4-1.5 1.3-.2 2.2 2.8 5.7 5.5 6.6 1.7.6 3 .1 3.2-1.1.1-.4-.2-.6-.5-.8l-1.6-.8c-.3-.1-.5 0-.7.2l-.6.7c-1.3-.6-2.3-1.6-3-2.8l.5-.6c.2-.2.2-.4.1-.7l-.7-1.5c-.1-.3-.4-.5-.7-.5Z"/></svg>Escríbenos por WhatsApp</a>
+          </div>
+          <noscript><p><a href="https://wa.me/18298625380">Pide tu cotización directamente por WhatsApp</a></p></noscript>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap foot"><span>Jonas Clima Pro</span><nav aria-label="Accesos a la plataforma"><a href="../clientes/">App de clientes</a></nav></div></footer>
+</body>
+</html>

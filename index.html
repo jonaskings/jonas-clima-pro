@@ -41,8 +41,18 @@
     .modal-wrap { position:fixed; inset:0; background:rgba(16,42,67,.42); display:none; align-items:flex-end; justify-content:center; z-index:5; }.modal-wrap.show { display:flex; }.modal { width:min(520px,100%); background:var(--paper); border-radius:22px 22px 0 0; max-height:91dvh; overflow:auto; }.modal-head { position:sticky; top:0; z-index:2; background:white; height:59px; padding:0 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e6edf3; }.modal-head h3 { margin:0; font-size:17px; }.text-btn { background:transparent; border:0; padding:9px 0; color:var(--muted); font-size:15px; }.save { color:var(--blue); font-weight:800; }.form { padding:20px; }.field { display:grid; gap:7px; margin-bottom:19px; }.field label { color:#334e68; font-size:13px; font-weight:750; }.field input,.field textarea { width:100%; background:white; color:var(--ink); border:1px solid var(--line); border-radius:10px; min-height:47px; padding:12px 13px; outline-color:var(--blue); }.field textarea { min-height:112px; resize:vertical; }.required { color:var(--blue); }
     .invoice-line { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }.invoice-line-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }.invoice-line .field { margin-bottom:10px; }.invoice-line .field:first-child { grid-column:1 / -1; }.invoice-line-remove { border:0; background:#fde8e8; color:#b42318; border-radius:8px; padding:7px 9px; font-size:12px; font-weight:750; }.invoice-summary { background:#eaf6fa; border-radius:12px; padding:12px; margin:14px 0 19px; color:#334e68; font-size:13px; line-height:1.7; }.invoice-summary strong { float:right; color:var(--ink); }.checkbox-field { display:flex; align-items:center; gap:9px; margin:2px 0 18px; color:#334e68; font-size:13px; font-weight:750; }.checkbox-field input { width:19px; height:19px; }
     .invoice-card { background:#fff; border-radius:17px; padding:15px; border-top:4px solid var(--blue); box-shadow:0 2px 10px rgba(16,42,67,.08); }.invoice-business { display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--line); }.invoice-business img { width:43px; height:43px; border-radius:10px; background:#000; }.invoice-business strong { display:block; font-size:15px; }.invoice-business small { color:var(--muted); font-size:11px; }.invoice-number { margin-left:auto; text-align:right; }.invoice-number strong { color:var(--blue); }.invoice-body { border:0; background:transparent; color:inherit; width:100%; padding:12px 0 0; text-align:left; }.invoice-meta { display:grid; grid-template-columns:1fr auto; gap:5px 12px; font-size:12px; color:var(--muted); margin-bottom:12px; }.invoice-meta strong { color:var(--ink); font-size:14px; }.invoice-table { border:1px solid var(--line); border-radius:10px; overflow:hidden; }.invoice-row { display:grid; grid-template-columns:minmax(0,1fr) 35px 72px 78px; gap:5px; padding:8px; border-top:1px solid var(--line); font-size:11px; align-items:center; }.invoice-row:first-child { border-top:0; }.invoice-row.head { background:#eef6fa; color:#486581; font-weight:800; }.invoice-row span:not(:first-child) { text-align:right; }.invoice-totals { margin:11px 0 0 auto; width:min(260px,100%); display:grid; grid-template-columns:1fr auto; gap:5px 12px; color:var(--muted); font-size:12px; }.invoice-totals strong { text-align:right; color:var(--ink); }.invoice-totals .grand { color:var(--blue); font-size:17px; padding-top:6px; border-top:1px solid var(--line); }.invoice-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:13px; }
-    .invoice-preview { background:#f5f7fa; }.invoice-preview .invoice-card { box-shadow:none; border-radius:12px; }.invoice-preview .invoice-business img { width:52px; height:52px; }
+    .invoice-preview { background:#f5f7fa; }.invoice-preview .invoice-card { box-shadow:none; border-radius:12px; }.invoice-preview .invoice-business img { width:105px; height:auto; object-fit:contain; background:transparent; mix-blend-mode:screen; transform:scale(1.35); }
+    .invoice-preview .invoice-business { background:linear-gradient(161deg,#0d4b96 60%,#073c78 60%); color:#fff; border:0; isolation:isolate; border-radius:11px 11px 38% 14% / 11px 11px 18% 9%; padding:12px 12px 19px; }
+    .invoice-preview .invoice-number { order:-1; margin-left:0; margin-right:auto; text-align:left; }
+    .invoice-preview .invoice-row.head { background:#073753; color:#fff; }
+    .invoice-preview .invoice-business small { color:#b6e7f8; }
+    .invoice-preview .invoice-number strong { color:#fff; }
+    .invoice-preview .invoice-meta { padding:10px; background:#edf7fb; border-radius:8px; }
+    .invoice-preview .invoice-totals .grand { background:#102a43; color:#fff; padding:9px 7px; border:0; }
     .toast { position:fixed; z-index:9; left:50%; transform:translateX(-50%) translateY(120px); bottom:92px; background:var(--ink); color:white; padding:11px 16px; border-radius:22px; font-size:14px; opacity:0; transition:.25s; white-space:nowrap; }.toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+    .invoice-create-tab { color:var(--blue); font-weight:800; }
+    .invoice-create-tab .icon { font-size:20px; }
+    .invoice-preview-actions { display:flex; align-items:center; gap:12px; }
     @media (max-width:480px) {
       .list { padding-inline:12px; }
       .row-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:9px; padding:12px; overflow:hidden; }
@@ -51,7 +61,40 @@
       .appointment-actions { grid-column:1 / -1; width:100%; justify-content:space-between; }
       .fab { right:16px; max-width:calc(100vw - 32px); }
     }
+    @media (max-width:600px), (pointer:coarse) {
+      html, body { overflow-x:clip; overscroll-behavior-x:none; touch-action:pan-y; }
+      .app { width:100%; }
+      .list { grid-template-columns:minmax(0,1fr); }
+      .modal { min-width:0; overflow-x:hidden; touch-action:pan-y; }
+      .field, .field input, .field textarea, .field select { min-width:0; }
+      .field input, .field textarea, .field select { font-size:max(16px,1em); }
+      .field select { width:100%; min-height:47px; padding:8px; border:1px solid var(--line); border-radius:10px; background:white; color:var(--ink); }
+      .invoice-line-grid, .invoice-meta, .invoice-totals { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .invoice-card { min-width:0; overflow-wrap:anywhere; }
+      .invoice-business > span { min-width:0; }
+      .invoice-table { display:block; }
+      .invoice-row { grid-template-columns:minmax(0,1.4fr) minmax(0,.5fr) repeat(2,minmax(0,1fr)); }
+      .invoice-actions { flex-wrap:wrap; }
+      .toast { max-width:calc(100% - 24px); white-space:normal; overflow-wrap:anywhere; }
+    }
     @media (min-width:521px) { .fab { right:calc(50% - 240px); } }
+    #catalogPriceService { width:100%; min-width:0; }
+    #invoiceServiceSelect + details summary { color:var(--blue); font-weight:750; cursor:pointer; padding:8px 0; }
+    .catalog-price-status { margin:4px 0; color:var(--muted); font-size:13px; }
+    .catalog-price-status:empty { display:none; }
+    .record-detail { width:min(430px,calc(100% - 28px)); max-height:85dvh; padding:0; border:0; border-radius:22px; color:#102a43; background:#fff; box-shadow:0 22px 66px #06192355; overflow:auto; }
+    .record-detail::backdrop { background:#061923a8; }
+    .record-detail-header { background:linear-gradient(135deg,#102a43,#0b607c); color:white; padding:21px 22px; overflow-wrap:anywhere; }
+    .record-detail-header p { margin:0 0 5px; color:#d5f4fa; font-size:13px; font-weight:700; }
+    .record-detail-header h2 { margin:0; font-size:23px; line-height:1.2; }
+    .record-detail-body { padding:14px 20px 6px; }
+    .record-detail-state { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px; padding:8px 12px; border-radius:10px; background:#eef6fa; font-size:14px; }
+    .record-detail-body dl { margin:0; }
+    .record-detail-body dl > div { padding:9px 0; border-bottom:1px solid #e1ebf1; }
+    .record-detail-body dt { color:#486581; font-size:12px; font-weight:750; }
+    .record-detail-body dd { margin:3px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .record-detail-footer { padding:12px 20px 18px; background:#fff; }
+    .record-detail-footer button { width:100%; min-height:44px; border:0; border-radius:10px; background:#0b647d; color:white; font-weight:750; }
   </style>
 </head>
 <body>
@@ -66,6 +109,7 @@
       <button class="tab" data-tab="invoices" type="button"><span class="icon">RD$</span><span>Facturas</span></button>
       <button class="tab" data-tab="claims" type="button"><span class="icon">!</span><span>Reclamaciones</span></button>
       <button class="tab" data-tab="settings" type="button"><span class="icon">⚙</span><span>Ajustes</span></button>
+      <button class="tab invoice-create-tab" id="createInvoiceNav" type="button" aria-label="Crear factura"><span class="icon" aria-hidden="true">+</span><span>Crear factura</span></button>
     </nav>
   </main>
   <div class="modal-wrap" id="modalWrap" aria-hidden="true">
@@ -74,12 +118,18 @@
       <form id="form" class="form"></form>
     </section>
   </div>
-  <div class="modal-wrap" id="invoicePreviewWrap" aria-hidden="true"><section class="modal invoice-preview" role="dialog" aria-modal="true" aria-labelledby="invoicePreviewTitle"><header class="modal-head"><button class="text-btn" id="closeInvoicePreview" type="button">Cerrar</button><h3 id="invoicePreviewTitle">Factura</h3><button class="text-btn save" id="printInvoicePreview" type="button">Imprimir</button></header><div id="invoicePreviewBody" class="form"></div></section></div>
+  <div class="modal-wrap" id="invoicePreviewWrap" aria-hidden="true"><section class="modal invoice-preview" role="dialog" aria-modal="true" aria-labelledby="invoicePreviewTitle"><header class="modal-head"><button class="text-btn" id="closeInvoicePreview" type="button">Cerrar</button><h3 id="invoicePreviewTitle">Factura</h3><div class="invoice-preview-actions"><button class="text-btn save" id="printInvoicePreview" type="button">Imprimir</button><button class="text-btn save" id="pdfInvoicePreview" type="button">PDF</button></div></header><div id="invoicePreviewBody" class="form"></div></section></div>
+  <dialog id="recordDetailDialog" class="record-detail" aria-labelledby="recordDetailTitle">
+    <header class="record-detail-header"><p id="recordDetailKind"></p><h2 id="recordDetailTitle"></h2></header>
+    <div id="recordDetailFields" class="record-detail-body"></div>
+    <form method="dialog" class="record-detail-footer"><button type="submit" autofocus>Cerrar</button></form>
+  </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous"></script>
   <script>
     const defaults = {
       clients: [
@@ -103,8 +153,8 @@
     };
     const copy = (value) => JSON.parse(JSON.stringify(value));
     let state; try { state = JSON.parse(localStorage.getItem('jonas-clima-pro')) || copy(defaults); } catch { state = copy(defaults); }
-    if (!state || typeof state !== 'object' || Array.isArray(state)) state=copy(defaults);
-    for(const key of ['clients','appointments','diagnostics','invoices','claims']) if(!Array.isArray(state[key])) state[key]=[];
+    if (!Array.isArray(state.invoices)) state.invoices = [];
+    if (!Array.isArray(state.maintenanceReminders)) state.maintenanceReminders = [];
     if (!Array.isArray(state.claims)) state.claims = [];
     state.appointments.forEach(item=>{if(item.status==='Confirmada')item.status='Recibido'});
     if (!state.settings) state.settings = { theme:'azul', background:'claro', textSize:'normal' };
@@ -114,7 +164,120 @@
     const content = document.getElementById('content'); const form = document.getElementById('form'); const modal = document.getElementById('modalWrap');
     const escape = (v) => String(v || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
     const formatDate = (value) => value ? new Date(`${value}T00:00:00`).toLocaleDateString('es-DO',{day:'numeric',month:'short',year:'numeric'}) : '';
-    const persist = () => localStorage.setItem('jonas-clima-pro', JSON.stringify(state));
+    const privateSyncAdminUid = 'rDv8pFBrO7Q3o57AU7W3LxgMxxw2';
+    const privateRecordGroups = ['clients','appointments','diagnostics','invoices','claims','maintenanceReminders'];
+    const privateSyncField = 'deviceRecordsV1';
+    state.privateSync ??= {initialized:false, pending:{}};
+    let privateSyncRunning = false;
+    let privateSyncRequested = false;
+    let privateSyncStatus = 'Conecta la agenda para sincronizar tus registros.';
+    let privateRecordBaseline;
+
+    function privateRecords() {
+      const records = {};
+      for (const group of privateRecordGroups) {
+        for (const item of state[group] || []) {
+          const sample = defaults[group]?.find(entry => entry.id === item.id);
+          const normalizedSample = sample?.status === 'Confirmada' && group === 'appointments' ? {...sample, status:'Recibido'} : sample;
+          if (normalizedSample && JSON.stringify(item) === JSON.stringify(normalizedSample)) continue;
+          const record = copy(item);
+          if (group === 'maintenanceReminders') delete record.notifiedFor;
+          records[group + ':' + item.id] = record;
+        }
+      }
+      for (const [name, price] of Object.entries(readInvoiceCatalogPrices())) {
+        if (typeof price === 'number' && Number.isFinite(price) && price >= 0) records['price:' + name] = price;
+      }
+      return records;
+    }
+    function persist() {
+      const current = privateRecords();
+      if (state.privateSync.initialized) {
+        const pending = state.privateSync.pending;
+        for (const key of new Set([...Object.keys(privateRecordBaseline), ...Object.keys(current)])) {
+          if (JSON.stringify(privateRecordBaseline[key]) !== JSON.stringify(current[key])) {
+            pending[key] = {value:current[key] ?? null};
+          }
+        }
+      }
+      localStorage.setItem('jonas-clima-pro', JSON.stringify(state));
+      privateRecordBaseline = current;
+      if (Object.keys(state.privateSync.pending).length) syncPrivateRecords();
+    }
+    function showPrivateSyncStatus(message) {
+      privateSyncStatus = message;
+      const status = document.getElementById('privateSyncStatus');
+      if (status) status.textContent = message;
+    }
+    function applyPrivateRecords(remote) {
+      const visible = {...remote};
+      for (const [key, operation] of Object.entries(state.privateSync.pending)) {
+        if (!operation.insertOnly || !Object.hasOwn(visible,key)) visible[key] = operation.value;
+      }
+      const grouped = Object.fromEntries(privateRecordGroups.map(group => [group, []]));
+      const prices = Object.create(null);
+      const notified = new Map(state.maintenanceReminders.map(item => [item.id, item.notifiedFor]));
+      for (const [key, value] of Object.entries(visible)) {
+        if (value === null) continue;
+        const separator = key.indexOf(':');
+        const group = key.slice(0, separator);
+        const id = key.slice(separator + 1);
+        if (group === 'price' && typeof value === 'number') {
+          prices[id] = value;
+        } else if (Object.hasOwn(grouped, group) && value && typeof value === 'object' && String(value.id) === id) {
+          grouped[group].push(group === 'maintenanceReminders' && notified.get(id) ? {...value, notifiedFor:notified.get(id)} : value);
+        }
+      }
+      for (const group of privateRecordGroups) {
+        grouped[group].sort((a,b) => Number(b.id) - Number(a.id) || 0);
+      }
+      localStorage.setItem(invoiceCatalogStorageKey, JSON.stringify(prices));
+      const next = {...state, ...grouped};
+      localStorage.setItem('jonas-clima-pro', JSON.stringify(next));
+      state = next;
+      privateRecordBaseline = privateRecords();
+    }
+    async function syncPrivateRecords() {
+      const uid = cloudUser?.uid;
+      if (uid !== privateSyncAdminUid) return;
+      if (privateSyncRunning) { privateSyncRequested = true; return; }
+      privateSyncRunning = true;
+      privateSyncRequested = false;
+      const sync = state.privateSync;
+      try {
+        if (!sync.initialized) {
+          for (const [key,value] of Object.entries(privateRecords())) sync.pending[key] = {value,insertOnly:true};
+          sync.initialized = true;
+          localStorage.setItem('jonas-clima-pro', JSON.stringify(state));
+        }
+        const changes = Object.entries(sync.pending);
+        const ref = jonasCloud.db.collection('jcpPrivate').doc(uid);
+        const result = await jonasCloud.db.runTransaction(async transaction => {
+          const snapshot = await transaction.get(ref);
+          const previous = snapshot.data()?.[privateSyncField] || {};
+          const records = {...previous};
+          for (const [key, operation] of changes) {
+            if (!operation.insertOnly || !Object.hasOwn(records,key)) records[key] = operation.value;
+          }
+          if (changes.length) transaction.set(ref, {[privateSyncField]:records}, {mergeFields:[privateSyncField]});
+          return records;
+        });
+        if (cloudUser?.uid !== uid) return;
+        for (const [key,operation] of changes) {
+          if (sync.pending[key] === operation) delete sync.pending[key];
+        }
+        applyPrivateRecords(result);
+        showPrivateSyncStatus('Facturas, clientes, agenda y precios sincronizados.');
+        if (!modalType) render();
+        notifyDueMaintenance();
+      } catch {
+        if (cloudUser?.uid === uid) showPrivateSyncStatus('Sincronización pendiente. Los cambios se conservan en este navegador.');
+      } finally {
+        privateSyncRunning = false;
+        if (privateSyncRequested && cloudUser?.uid === uid) syncPrivateRecords();
+      }
+    }
+
     const themes = {
       azul: { ink:'#102a43', blue:'#0e7490', mint:'#26c6a2', paper:'#f5f7fa' },
       turquesa: { ink:'#134e4a', blue:'#0f766e', mint:'#5eead4', paper:'#f0fdfa' },
@@ -139,15 +302,115 @@
       if (activeTab === 'agenda') { add.textContent = '+ Nueva cita'; renderAgenda(); }
       if (activeTab === 'clients') { add.textContent = '+ Añadir cliente'; renderClients(); }
       if (activeTab === 'diagnostics') { add.textContent = '+ Diagnóstico'; renderDiagnostics(); }
-      if (activeTab === 'invoices') { add.textContent = '+ Crear factura'; renderInvoices(); }
+      if (activeTab === 'invoices') renderInvoices();
       if (activeTab === 'claims') { add.textContent = '+ Nueva reclamación'; renderClaims(); }
-      if (activeTab === 'settings') { add.style.display = 'none'; renderSettings(); } else { add.style.display = ''; }
+      add.style.display = ['settings', 'invoices'].includes(activeTab) ? 'none' : '';
+      if (activeTab === 'settings') renderSettings();
+    }
+    function maintenanceToday() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone:'America/Santo_Domingo', year:'numeric', month:'2-digit', day:'2-digit'
+      }).formatToParts();
+      const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return date.year + '-' + date.month + '-' + date.day;
+    }
+    function nextMaintenanceDate(date) {
+      const [year, month, day] = date.split('-').map(Number);
+      const first = new Date(Date.UTC(year, month + 5, 1));
+      const maxDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+      first.setUTCDate(Math.min(day, maxDay));
+      return first.toISOString().slice(0, 10);
+    }
+    function addMaintenanceReminder({client, phone, equipment, date}) {
+      state.maintenanceReminders.push({
+        id:crypto.randomUUID(), client:client.trim(), phone:phone || '', equipment:equipment || 'Aire acondicionado',
+        lastService:date, dueDate:nextMaintenanceDate(date)
+      });
+    }
+    function maintenanceReminderMarkup() {
+      const today = maintenanceToday();
+      const reminders = [...state.maintenanceReminders].sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+      return `<div class="section-head"><h2>Mantenimiento de aires</h2><button class="refresh-orders" id="addMaintenanceReminder" type="button">+ Registrar</button></div>
+        <div class="list">${reminders.length ? `<button class="action-button secondary" id="enableMaintenanceNotices" type="button">Activar avisos</button>` : ''}
+        ${reminders.length ? reminders.map(item => `<article class="settings-card">
+          <div class="card-top"><h3>${escape(item.client)}</h3><span class="status ${item.dueDate > today ? 'confirmed' : ''}">${item.dueDate < today ? 'Vencido' : item.dueDate === today ? 'Vence hoy' : 'Programado'}</span></div>
+          <p>${escape(item.equipment)}${item.phone ? ' · ' + escape(item.phone) : ''}</p>
+          <p><strong>Próximo mantenimiento:</strong> ${escape(formatDate(item.dueDate))}</p>
+          <div class="client-actions"><button class="date-button" data-maintenance-done="${escape(item.id)}" type="button">Marcar realizado</button><button class="date-button" data-maintenance-calendar="${escape(item.id)}" type="button">Calendario</button><button class="delete-button" data-maintenance-remove="${escape(item.id)}" type="button">Quitar</button></div>
+        </article>`).join('') : empty('Sin recordatorios','Registra un mantenimiento y la app calculará el próximo a seis meses.')}</div>`;
+    }
+    function exportMaintenanceCalendar(item) {
+      const start = item.dueDate.replaceAll('-', '') + 'T130000Z';
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const calendarText = value => value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[,;]/g, '\\$&');
+      const title = calendarText('Mantenimiento de aire acondicionado · ' + item.client);
+      const event = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jonas Clima Pro//Mantenimiento//ES',
+        'BEGIN:VEVENT','UID:' + item.id + '-' + start + '@jonas-climapro','DTSTAMP:' + stamp,'DTSTART:' + start,
+        'SUMMARY:' + title,'DESCRIPTION:' + calendarText(item.equipment),
+        'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:' + title,'END:VALARM',
+        'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+      const url = URL.createObjectURL(new Blob([event], {type:'text/calendar;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'mantenimiento-' + item.dueDate + '.ics';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    let maintenanceNotificationRunning = false;
+    async function notifyDueMaintenance() {
+      if (maintenanceNotificationRunning || document.visibilityState === 'hidden' || globalThis.Notification?.permission !== 'granted') return;
+      const due = state.maintenanceReminders.filter(item => item.dueDate <= maintenanceToday() && item.notifiedFor !== item.dueDate);
+      if (!due.length) return;
+      maintenanceNotificationRunning = true;
+      try {
+        const registration = await navigator.serviceWorker?.getRegistration();
+        const message = 'Tienes ' + due.length + (due.length === 1 ? ' mantenimiento pendiente.' : ' mantenimientos pendientes.');
+        if (registration?.active) await registration.showNotification('Jonas Clima Pro', {body:message, tag:'jcp-maintenance'});
+        else new Notification('Jonas Clima Pro', {body:message, tag:'jcp-maintenance'});
+        for (const item of due) item.notifiedFor = item.dueDate;
+        persist();
+      } catch {
+        // The Agenda still displays the due reminders if browser notifications fail.
+      } finally {
+        maintenanceNotificationRunning = false;
+      }
+    }
+    function bindMaintenanceReminders() {
+      document.getElementById('addMaintenanceReminder').onclick = () => openModal('maintenance', {date:maintenanceToday()});
+      document.getElementById('enableMaintenanceNotices')?.addEventListener('click', async () => {
+        if (!globalThis.Notification) { toast('En este navegador puedes usar la opción Calendario.'); return; }
+        try {
+          const permission = await Notification.requestPermission();
+          toast(permission === 'granted' ? 'Avisos activados al abrir la app.' : 'Los recordatorios siguen en Agenda.');
+          if (permission === 'granted') await notifyDueMaintenance();
+        } catch { toast('Los recordatorios siguen en Agenda.'); }
+      });
+      document.querySelectorAll('[data-maintenance-done], [data-maintenance-calendar], [data-maintenance-remove]').forEach(button => {
+        button.onclick = () => {
+          const {maintenanceDone, maintenanceCalendar, maintenanceRemove} = button.dataset;
+          const item = state.maintenanceReminders.find(reminder => reminder.id === (maintenanceDone || maintenanceCalendar || maintenanceRemove));
+          if (!item) return;
+          if (maintenanceCalendar) { exportMaintenanceCalendar(item); return; }
+          if (maintenanceRemove) {
+            if (!confirm('¿Quitar este recordatorio?')) return;
+            state.maintenanceReminders = state.maintenanceReminders.filter(reminder => reminder !== item);
+          } else {
+            item.lastService = maintenanceToday();
+            item.dueDate = nextMaintenanceDate(item.lastService);
+          }
+          persist();
+          render();
+          if (maintenanceDone) toast('Próximo mantenimiento: ' + formatDate(item.dueDate));
+        };
+      });
     }
     function renderAgenda() {
       const items = [...state.appointments, ...cloudOrders].sort((a,b)=>`${a.date||''} ${a.time}`.localeCompare(`${b.date||''} ${b.time}`));
       const slots=cloudAvailability.filter(slot=>slot.status==='available').sort((a,b)=>`${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
       content.innerHTML = `<section class="hero"><div class="eyebrow">AGENDA DE HOY</div><h1>${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</h1><p>${items.length} visitas programadas</p></section><div class="section-head"><h2>Mi disponibilidad</h2><button class="refresh-orders" id="addAvailabilityButton" type="button">+ Día y hora</button></div><div class="list">${slots.length?slots.map(slot=>`<article class="row-card"><span class="grow"><span class="name">${escape(formatDate(slot.date))}</span><span class="sub">Disponible a las ${escape(slot.time)}</span></span><button class="delete-button" data-delete-slot="${slot.id}" type="button">Quitar</button></article>`).join(''):empty('Sin horarios publicados','Agrega los días y horas que tus clientes podrán elegir.')}</div><div class="section-head"><h2>Próximas visitas</h2><button class="refresh-orders" id="refreshOrdersButton" type="button">↻ Actualizar pedidos</button></div><div class="list">${items.length ? items.map(a => `<article class="row-card"><button class="appointment-open" data-detail="appointment" data-id="${a.id}" type="button"><span class="time">${escape(a.time)}</span><span class="grow"><span class="name">${escape(a.client)}</span><span class="sub">${a.date?`${escape(formatDate(a.date))} · `:''}${escape(a.service)}${a.endTime?` · Reservado hasta ${escape(a.endTime)}`:''}</span></span></button><div class="appointment-actions">${a.clientId ? `<button class="date-button" data-invoice-order="${a.id}" type="button">Facturar</button>` : ''}<button class="status status-button ${a.status === 'Recibido' ? 'confirmed' : ''}" data-set-appointment-status="${a.id}" data-status="Recibido" type="button">Recibido</button><button class="status status-button ${a.status === 'Entregado' ? 'delivered' : ''}" data-set-appointment-status="${a.id}" data-status="Entregado" type="button">Entregado</button><button class="delete-button" data-delete-appointment="${a.id}" type="button">Eliminar</button></div></article>`).join('') : empty('No hay citas hoy','Añade la primera visita desde el botón azul.')}</div>`;
       bindDetails();
+      content.insertAdjacentHTML('beforeend', maintenanceReminderMarkup());
+      bindMaintenanceReminders();
       document.getElementById('refreshOrdersButton').addEventListener('click', () => refreshCloudOrders(true));
       document.getElementById('addAvailabilityButton').addEventListener('click', () => openModal('availability'));
       document.querySelectorAll('[data-delete-slot]').forEach(button=>button.addEventListener('click',()=>deleteAvailability(button.dataset.deleteSlot)));
@@ -226,15 +489,212 @@
     function renderInvoices() {
       const currency = new Intl.NumberFormat('es-DO',{style:'currency',currency:'DOP'});
       const items = [...cloudInvoices, ...state.invoices];
-      content.innerHTML = `${heading('Facturas',`${items.length} emitidas`)}<div class="list">${items.length ? items.map(f => {const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];return `<article class="invoice-card"><div class="invoice-business"><img src="jonas-clima-pro-icon.png" alt=""><span><strong>Jonas Clima Pro</strong><small>Técnico en refrigeración<br>829-862-5380</small></span><span class="invoice-number"><small>FACTURA</small><strong>${escape(f.number)}</strong></span></div><button class="invoice-body" data-detail="invoice" data-id="${f.id}" type="button"><span class="invoice-meta"><span><small>CLIENTE</small><strong>${escape(f.client)}</strong></span><span><small>FECHA</small><strong>${escape(f.date)}</strong></span>${f.phone?`<span>${escape(f.phone)}</span>`:'<span></span>'}${f.ncf?`<span>NCF: ${escape(f.ncf)}</span>`:'<span></span>'}</span><span class="invoice-table"><span class="invoice-row head"><span>Concepto</span><span>Cant.</span><span>Precio</span><span>Importe</span></span>${lines.map(line=>`<span class="invoice-row"><span>${escape(line.description)}</span><span>${escape(line.quantity)}</span><span>${currency.format(Number(line.unitPrice)||0)}</span><span>${currency.format((Number(line.quantity)||0)*(Number(line.unitPrice)||0))}</span></span>`).join('')}</span><span class="invoice-totals"><span>Subtotal</span><strong>${currency.format(Number(f.subtotal??f.amount)||0)}</strong>${Number(f.discount)?`<span>Descuento</span><strong>− ${currency.format(Number(f.discount))}</strong>`:''}<span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${currency.format(Number(f.itbis)||0)}</strong><span class="grand">TOTAL</span><strong class="grand">${currency.format(Number(f.amount)||0)}</strong></span></button><div class="invoice-actions"><button class="status status-button ${['Pago','Pagada'].includes(f.status)?'confirmed':''}" data-toggle-invoice-status="${f.id}" type="button">${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}</button><button class="date-button" data-edit-invoice="${f.id}" type="button">Editar</button><button class="date-button" data-print-invoice="${f.id}" type="button">Imprimir</button><button class="delete-button" data-delete-invoice="${f.id}" type="button">Eliminar</button></div></article>`}).join('') : empty('No hay facturas todavía','Crea la primera factura desde el botón azul.')}</div>`;
+      content.innerHTML = `${heading('Facturas',`${items.length} emitidas`)}<div class="list">${items.length ? items.map(f => {const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];return `<article class="invoice-card"><div class="invoice-business"><img src="jonas-clima-pro-icon.png" alt=""><span><strong>Jonas Clima Pro</strong><small>Técnico en refrigeración<br>829-862-5380</small></span><span class="invoice-number"><small>FACTURA</small><strong>${escape(f.number)}</strong></span></div><button class="invoice-body" data-detail="invoice" data-id="${f.id}" type="button"><span class="invoice-meta"><span><small>CLIENTE</small><strong>${escape(f.client)}</strong></span><span><small>FECHA</small><strong>${escape(f.date)}</strong></span>${f.phone?`<span>${escape(f.phone)}</span>`:'<span></span>'}${f.ncf?`<span>NCF: ${escape(f.ncf)}</span>`:'<span></span>'}</span><span class="invoice-table"><span class="invoice-row head"><span>Concepto</span><span>Cant.</span><span>Precio</span><span>Importe</span></span>${lines.map(line=>`<span class="invoice-row"><span>${escape(line.description)}</span><span>${escape(line.quantity)}</span><span>${currency.format(Number(line.unitPrice)||0)}</span><span>${currency.format(lineCents(line)/100)}</span></span>`).join('')}</span><span class="invoice-totals"><span>Subtotal</span><strong>${currency.format(Number(f.subtotal??f.amount)||0)}</strong>${Number(f.discount)?`<span>Descuento</span><strong>− ${currency.format(Number(f.discount))}</strong>`:''}<span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${currency.format(Number(f.itbis)||0)}</strong><span class="grand">TOTAL</span><strong class="grand">${currency.format(Number(f.amount)||0)}</strong></span></button><div class="invoice-actions"><button class="status status-button ${['Pago','Pagada'].includes(f.status)?'confirmed':''}" data-toggle-invoice-status="${f.id}" type="button">${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}</button><button class="date-button" data-edit-invoice="${f.id}" type="button">Editar</button><button class="date-button" data-print-invoice="${f.id}" type="button">Imprimir</button><button class="date-button" data-pdf-invoice="${f.id}" type="button">PDF</button><button class="delete-button" data-delete-invoice="${f.id}" type="button">Eliminar</button></div></article>`}).join('') : empty('No hay facturas todavía','Crea la primera factura desde el botón azul.')}</div>`;
       bindDetails();
       document.querySelectorAll('[data-delete-invoice]').forEach(button => button.addEventListener('click', () => deleteInvoice(button.dataset.deleteInvoice)));
       document.querySelectorAll('[data-toggle-invoice-status]').forEach(button => button.addEventListener('click', () => toggleInvoiceStatus(button.dataset.toggleInvoiceStatus)));
       document.querySelectorAll('[data-edit-invoice]').forEach(button => button.addEventListener('click', () => editInvoice(button.dataset.editInvoice)));
       document.querySelectorAll('[data-print-invoice]').forEach(button => button.addEventListener('click', () => printInvoice(button.dataset.printInvoice)));
+      document.querySelectorAll('[data-pdf-invoice]').forEach(button => button.addEventListener('click', () => downloadInvoicePdf(button.dataset.pdfInvoice)));
     }
     function editInvoice(id){const invoice=[...cloudInvoices,...state.invoices].find(item=>item.id===id);if(!invoice)return;const lines=(invoice.items||[]).length?invoice.items:[{description:invoice.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(invoice.amount)||0}];openModal('invoice',{editInvoiceId:invoice.id,remoteId:invoice.remoteId||'',clientId:invoice.clientId||'',orderId:invoice.orderId||'',client:invoice.client||'',phone:invoice.phone||'',address:invoice.address||'',ncf:invoice.ncf||'',dueDate:invoice.dueDate||'',paymentMethod:invoice.paymentMethod||'',discount:Number(invoice.discount)||0,notes:invoice.notes||'',lines,status:invoice.status||'Pendiente',number:invoice.number,date:invoice.date,applyItbis:Number(invoice.itbisRate)>0})}
-    function printInvoice(id){const f=[...cloudInvoices,...state.invoices].find(item=>item.id===id);if(!f)return;const money=value=>Number(value||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'});const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];const page=window.open('','_blank');if(!page){toast('Permite ventanas emergentes para imprimir');return}page.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escape(f.number)}</title><style>body{font:14px Arial;color:#102a43;margin:36px}.head{display:flex;justify-content:space-between;border-bottom:3px solid #0e7490;padding-bottom:18px}.brand{font-size:25px;font-weight:bold}.muted{color:#627d98}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0}table{width:100%;border-collapse:collapse}th,td{padding:11px;border-bottom:1px solid #d9e2ec;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#eef6fa}.totals{margin:20px 0 0 auto;width:310px}.totals div{display:flex;justify-content:space-between;padding:6px}.grand{border-top:2px solid #0e7490;font-size:20px;font-weight:bold;color:#0e7490}.notes{margin-top:30px;padding:15px;background:#f5f7fa}@media print{button{display:none}}</style></head><body><div class="head"><div><div class="brand">Jonas Clima Pro</div><div>Técnico en refrigeración</div><div class="muted">829-862-5380</div></div><div><h1>FACTURA</h1><strong>${escape(f.number)}</strong>${f.ncf?`<div>NCF: ${escape(f.ncf)}</div>`:''}</div></div><div class="meta"><div><b>Cliente</b><br>${escape(f.client)}<br>${escape(f.phone||'')}<br>${escape(f.address||'')}</div><div><b>Fecha</b><br>${escape(f.date)}${f.dueDate?`<br><b>Vencimiento:</b> ${escape(f.dueDate)}`:''}<br><b>Estado:</b> ${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}</div></div><table><thead><tr><th>Concepto</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody>${lines.map(line=>`<tr><td>${escape(line.description)}</td><td>${escape(line.quantity)}</td><td>${money(line.unitPrice)}</td><td>${money((Number(line.quantity)||0)*(Number(line.unitPrice)||0))}</td></tr>`).join('')}</tbody></table><div class="totals"><div><span>Subtotal</span><strong>${money(f.subtotal??f.amount)}</strong></div><div><span>Descuento</span><strong>− ${money(f.discount)}</strong></div><div><span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${money(f.itbis)}</strong></div><div class="grand"><span>Total</span><strong>${money(f.amount)}</strong></div></div><div class="notes"><b>Método de pago:</b> ${escape(f.paymentMethod||'Pendiente')}<br>${f.notes?`<b>Notas:</b> ${escape(f.notes)}`:''}</div></body></html>`);page.document.close();setTimeout(()=>page.print(),300)}
+    const invoiceBankDetails = [
+      'Roberto Carlos Pérez Concepción',
+      'Banco Banreservas [cuenta corriente]',
+      'Número de cuenta: 9609471029',
+      'Banco Popular [cuenta corriente]',
+      'Número de cuenta: 843086182'
+    ];
+
+    function createInvoicePdf(JsPdf, invoice, logo) {
+      const pdf = new JsPdf({unit:'mm', format:'a4'});
+      const money = new Intl.NumberFormat('es-DO', {style:'currency', currency:'DOP'});
+      const amount = value => money.format(Number(value) || 0);
+      const dark = '#102a43', ice = '#eaf6fb';
+      const lines = invoice.items?.length ? invoice.items : [{
+        description: invoice.concept || 'Servicio de refrigeración', quantity: 1, unitPrice: Number(invoice.amount) || 0
+      }];
+      const paid = ['Pago', 'Pagada'].includes(invoice.status);
+      let y;
+      function font(size = 10, bold = false, color = dark) {
+        pdf.setFont('helvetica', bold ? 'bold' : 'normal');
+        pdf.setFontSize(size);
+        pdf.setTextColor(color);
+      }
+      function box(x, top, width, height, color) {
+        pdf.setFillColor(color);
+        pdf.roundedRect(x, top, width, height, 2, 2, 'F');
+      }
+      function header() {
+        pdf.setFillColor('#073c78');
+        pdf.lines([[67,-8,143,30,210,8],[0,-36],[-210,0]], 0, 28, [1,1], 'F', true);
+        pdf.setFillColor('#0d4b96');
+        pdf.lines([[65,-6,141,20,210,1],[0,-21],[-210,0]], 0, 20, [1,1], 'F', true);
+        if (logo) {
+          pdf.addImage(logo, 'PNG', 151, 3, 38, 38 * logo.height / logo.width);
+        } else {
+          font(12, true, '#ffffff');
+          pdf.text('JONAS CLIMAPRO', 171, 24, {align:'center'});
+        }
+        font(13, true, '#ffffff');
+        pdf.text('FACTURA ' + (invoice.number || ''), 16, 12, {maxWidth:125});
+        font(8, false, '#ffffff');
+        if (invoice.date) pdf.text('Fecha de factura: ' + invoice.date, 16, 18);
+        if (invoice.dueDate) pdf.text('Vencimiento: ' + invoice.dueDate, 16, 22);
+        y = 52;
+      }
+      function ensureSpace(height) {
+        if (y + height <= 273) return false;
+        pdf.addPage();
+        header();
+        return true;
+      }
+      function write(value, size = 10, bold = false) {
+        font(size, bold);
+        for (const line of pdf.splitTextToSize(String(value), 174)) {
+          if (ensureSpace(5.5)) font(size, bold);
+          pdf.text(line, 18, y);
+          y += 5.5;
+        }
+      }
+      function tableHeader() {
+        box(16, y, 178, 9, '#073753');
+        font(9, true, '#ffffff');
+        pdf.text('Trabajo', 20, y + 6);
+        pdf.text('Cant.', 124, y + 6, {align:'right'});
+        pdf.text('Precio unitario', 156, y + 6, {align:'right'});
+        pdf.text('Importe', 190, y + 6, {align:'right'});
+        y += 9;
+      }
+      header();
+      font(10, true);
+      pdf.text('DATOS DE LA EMPRESA', 194, 52, {align:'right'});
+      font(9);
+      pdf.text(['Jonas Clima Pro', 'Técnico en refrigeración', 'Bonao, República Dominicana', 'Teléfono: 829-862-5380'], 194, 58, {align:'right',lineHeightFactor:1.45});
+      font(10, true);
+      pdf.text('DATOS DEL CLIENTE', 18, 52);
+      y = 59;
+      function clientDetail(value, bold = false) {
+        font(10, bold);
+        for (const line of pdf.splitTextToSize(value, 93)) {
+          if (ensureSpace(6)) font(10, bold);
+          pdf.text(line, 18, y);
+          y += 5.5;
+        }
+      }
+      clientDetail(invoice.client || '', true);
+      if (invoice.phone) clientDetail('Teléfono: ' + invoice.phone);
+      if (invoice.address) clientDetail('Dirección: ' + invoice.address);
+      y = Math.max(y, 79);
+      if (invoice.ncf) write('NCF: ' + invoice.ncf);
+      write('Estado: ' + (paid ? 'Pago' : 'Pendiente'));
+      y += 4;
+      ensureSpace(21);
+      tableHeader();
+      for (const line of lines) {
+        font(10);
+        const description = pdf.splitTextToSize(String(line.description || 'Servicio'), 86);
+        // Keep typical rows together and allow very long descriptions to span pages.
+        if (ensureSpace(Math.min(description.length * 5 + 5, 31) + 3)) tableHeader();
+        for (const [index, part] of description.entries()) {
+          if (ensureSpace(7)) tableHeader();
+          font(10);
+          const baseline = y + 5;
+          pdf.text(part, 20, baseline);
+          if (index === 0) {
+            pdf.text(String(line.quantity ?? 1), 124, baseline, {align:'right'});
+            pdf.text(amount(line.unitPrice), 156, baseline, {align:'right'});
+            pdf.text(amount(lineCents(line) / 100), 190, baseline, {align:'right'});
+          }
+          y += 5;
+        }
+        y += 4;
+        pdf.setDrawColor('#d9e7f0');
+        pdf.line(16, y, 194, y);
+      }
+      y += 9;
+      ensureSpace(40);
+      const totals = [['Subtotal', invoice.subtotal ?? invoice.amount]];
+      if (Number(invoice.discount)) totals.push(['Descuento', invoice.discount]);
+      totals.push(['ITBIS (' + (Number(invoice.itbisRate) || 0) + '%)', invoice.itbis]);
+      for (const [label, value] of totals) {
+        font(10);
+        pdf.text(label, 112, y);
+        pdf.text(amount(value), 190, y, {align:'right'});
+        y += 6;
+      }
+      box(107, y, 87, 13, dark);
+      font(12, true, '#ffffff');
+      pdf.text('TOTAL', 112, y + 8);
+      pdf.text(amount(invoice.amount), 190, y + 8, {align:'right'});
+      y += 23;
+      ensureSpace(43);
+      font(10);
+      const paymentMethod = 'Método de pago: ' + (invoice.paymentMethod || 'Pendiente');
+      const note = invoice.notes ? 'Notas: ' + invoice.notes : '';
+      const trailingLines = pdf.splitTextToSize(paymentMethod, 174).length
+        + (note ? pdf.splitTextToSize(note, 174).length : 0);
+      y = Math.max(y, 258 - 40 - trailingLines * 5.5);
+      box(16, y - 5, 178, 39, ice);
+      write('INFORMACIÓN DE PAGO', 9, true);
+      for (const detail of invoiceBankDetails) write(detail, 9);
+      y += 7;
+      write(paymentMethod);
+      if (note) write(note);
+      const pageCount = pdf.getNumberOfPages();
+      for (let page = 1; page <= pageCount; page++) {
+        pdf.setPage(page);
+        pdf.setFillColor('#073c78');
+        pdf.lines([[62,-18,143,14,210,2],[0,16],[-210,0]], 0, 279, [1,1], 'F', true);
+        pdf.setFillColor('#0d4b96');
+        pdf.lines([[70,-10,143,9,210,-1],[0,12],[-210,0]], 0, 286, [1,1], 'F', true);
+        font(8, true, '#ffffff');
+        pdf.text('¡Gracias por su preferencia!', 105, 292, {align:'center'});
+        pdf.text(page + ' / ' + pageCount, 194, 292, {align:'right'});
+      }
+      return pdf;
+    }
+
+    function invoiceLogoCanvas(image) {
+      const canvas = document.createElement('canvas');
+      const width = image.naturalWidth;
+      const height = image.naturalHeight;
+      canvas.width = Math.round(width * .58);
+      canvas.height = Math.round(height * .64);
+      const context = canvas.getContext('2d');
+      context.drawImage(image, width * .21, height * .15, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const peak = Math.max(pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]);
+        const alpha = Math.min(1, Math.max(0, (peak - 20) / 170));
+        pixels.data[i + 3] = Math.round(alpha * 255);
+        if (alpha > 0 && alpha < 1) {
+          for (let channel = 0; channel < 3; channel++) {
+            pixels.data[i + channel] = Math.min(255, pixels.data[i + channel] / alpha);
+          }
+        }
+      }
+      context.putImageData(pixels, 0, 0);
+      return canvas;
+    }
+
+    async function downloadInvoicePdf(id) {
+      const invoice = [...cloudInvoices, ...state.invoices].find(item => item.id === id);
+      if (!invoice) return;
+      const JsPdf = window.jspdf?.jsPDF;
+      if (!JsPdf) { toast('PDF no disponible. Conéctate a internet o usa Imprimir.'); return; }
+      try {
+        const filename = String(invoice.number || 'factura').replace(/[^a-z0-9_-]/gi, '-');
+        const logo = new Image();
+        logo.src = 'jonas-clima-pro-logo.jpeg';
+        await logo.decode().catch(() => {});
+        createInvoicePdf(JsPdf, invoice, logo.naturalWidth ? invoiceLogoCanvas(logo) : null).save(filename + '.pdf');
+      } catch {
+        toast('No se pudo descargar el PDF. Puedes usar Imprimir.');
+      }
+    }
+
+    function printInvoice(id){const f=[...cloudInvoices,...state.invoices].find(item=>item.id===id);if(!f)return;const money=value=>Number(value||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'});const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];const page=window.open('','_blank');if(!page){toast('Permite ventanas emergentes para imprimir');return}const logoUrl=new URL('jonas-clima-pro-logo.jpeg',location.href).href;page.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escape(f.number)}</title><style>@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font:14px Arial;color:#102a43;margin:0;overflow-wrap:anywhere;print-color-adjust:exact;-webkit-print-color-adjust:exact}.head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:16px 24px 34px;background:linear-gradient(161deg,#0d4b96 60%,#073c78 60%);color:white;isolation:isolate;border-radius:0 0 44% 16% / 0 0 23% 10%}.head h1{font-size:18px;margin:0 0 7px}.head-logo{text-align:center;font-size:15px;font-weight:800}.head-logo img{display:block;width:125px;height:auto;object-fit:contain;mix-blend-mode:screen;transform:scale(1.4)}.company{text-align:right}.footer{margin-top:28px;padding:26px 16px 11px;text-align:center;background:linear-gradient(8deg,#0d4b96 58%,#073c78 59%);color:white;font-weight:700;border-radius:18% 42% 0 0 / 27% 32% 0 0;break-inside:avoid}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:21px 0}.meta>div{padding:12px 15px;background:#edf7fb;border:1px solid #d7e9f3;border-radius:8px;line-height:1.55}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{padding:10px 8px;border-bottom:1px solid #d9e7f0;text-align:right}th:first-child,td:first-child{text-align:left;width:49%}th:nth-child(2){width:11%}th{background:#073753;color:#fff;font-size:12px}tr{break-inside:avoid}.totals{margin:18px 0 0 auto;width:min(310px,100%);break-inside:avoid}.totals div{display:flex;justify-content:space-between;gap:12px;padding:7px 10px}.grand{margin-top:4px;border-radius:8px;background:#102a43;color:#fff;font-size:18px;font-weight:800}.notes{margin-top:23px;padding:12px 15px;border-left:3px solid #08769a;background:#edf7fb;line-height:1.5}@media print{button{display:none}body:has(.invoice-print-end){display:flex;flex-direction:column;min-height:270mm}.invoice-print-end{margin-top:auto;break-inside:avoid;padding-top:12px}.invoice-print-end .notes{margin-top:0}}</style></head><body><div class="head"><div><h1>FACTURA ${escape(f.number)}</h1><div>Fecha de factura: ${escape(f.date)}</div>${f.dueDate?`<div>Vencimiento: ${escape(f.dueDate)}</div>`:''}${f.ncf?`<div>NCF: ${escape(f.ncf)}</div>`:''}</div><div class="head-logo"><img src="${escape(logoUrl)}" alt="Jonas Clima Pro"></div></div><div class="meta"><div><b>DATOS DEL CLIENTE</b><br>${escape(f.client)}<br>${escape(f.phone||'')}<br>${escape(f.address||'')}<br><b>Estado:</b> ${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}</div><div class="company"><b>DATOS DE LA EMPRESA</b><br>Jonas Clima Pro<br>Técnico en refrigeración<br>Bonao, República Dominicana<br>829-862-5380</div></div><table><thead><tr><th>Trabajo</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody>${lines.map(line=>`<tr><td>${escape(line.description)}</td><td>${escape(line.quantity)}</td><td>${money(line.unitPrice)}</td><td>${money(lineCents(line)/100)}</td></tr>`).join('')}</tbody></table><div class="totals"><div><span>Subtotal</span><strong>${money(f.subtotal??f.amount)}</strong></div><div><span>Descuento</span><strong>− ${money(f.discount)}</strong></div><div><span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${money(f.itbis)}</strong></div><div class="grand"><span>Total</span><strong>${money(f.amount)}</strong></div></div><div class="invoice-print-end"><div class="notes"><b>INFORMACIÓN DE PAGO</b><br>${invoiceBankDetails.map(escape).join('<br>')}<br>Método de pago: ${escape(f.paymentMethod||'Pendiente')}<br>${f.notes?`<b>Notas:</b> ${escape(f.notes)}`:''}</div><div class="footer">¡Gracias por su preferencia!</div></div></body></html>`);page.document.close();const logo=page.document.querySelector('.head-logo img');if(!logo||logo.complete)page.print();else {logo.addEventListener('load',()=>page.print(),{once:true});logo.addEventListener('error',()=>page.print(),{once:true});}}
     async function toggleInvoiceStatus(id) {
       const remote=cloudInvoices.find(item=>item.id===id);
       if(remote&&window.jonasCloud){const status=['Pago','Pagada'].includes(remote.status)?'Pendiente':'Pago';try{await jonasCloud.db.collection('invoices').doc(remote.remoteId).update({status,updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()});toast(`Factura marcada como ${status.toLowerCase()}`)}catch{toast('No se pudo actualizar la factura')}return}
@@ -262,7 +722,7 @@
     async function toggleClaim(id){const remote=cloudClaims.find(item=>item.id===id);if(remote&&window.jonasCloud){const status=remote.status==='Resuelta'?'Pendiente':'Resuelta';try{await jonasCloud.db.collection('claims').doc(remote.remoteId).update({status,updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()});toast(`Reclamación ${status.toLowerCase()}`)}catch{toast('No se pudo actualizar la reclamación')}return}const claim=state.claims.find(item=>item.id===id);if(!claim)return;claim.status=claim.status==='Resuelta'?'Pendiente':'Resuelta';persist();render();toast(`Reclamación ${claim.status.toLowerCase()}`)}
     async function deleteClaim(id){const remote=cloudClaims.find(item=>item.id===id);if(remote&&window.jonasCloud){if(!confirm(`¿Eliminar la reclamación de ${remote.client}?`))return;try{await jonasCloud.db.collection('claims').doc(remote.remoteId).delete();toast('Reclamación eliminada')}catch{toast('No se pudo eliminar la reclamación')}return}const claim=state.claims.find(item=>item.id===id);if(!claim||!confirm(`¿Eliminar la reclamación de ${claim.client}?`))return;state.claims=state.claims.filter(item=>item.id!==id);persist();render();toast('Reclamación eliminada')}
     function renderSettings() {
-      const session = cloudUser ? `<strong>Conectado como ${escape(cloudUser.email || 'administrador')}</strong><p>Los pedidos de clientes se actualizan automáticamente en la agenda.</p><button class="action-button secondary" id="signOutButton" type="button">Cerrar sesión</button>` : `<strong>Conexión privada</strong><p>Inicia sesión con el correo del administrador para recibir pedidos de clientes en tiempo real.</p><button class="action-button" id="signInButton" type="button">Conectar agenda</button>`;
+      const session = cloudUser ? `<strong>Conectado como ${escape(cloudUser.email || 'administrador')}</strong><p>Los pedidos de clientes se actualizan automáticamente en la agenda.</p><p id="privateSyncStatus" role="status">${escape(privateSyncStatus)}</p><button class="action-button secondary" id="signOutButton" type="button">Cerrar sesión</button>` : `<strong>Conexión privada</strong><p>Inicia sesión con el correo del administrador para recibir pedidos de clientes en tiempo real.</p><button class="action-button" id="signInButton" type="button">Conectar agenda</button>`;
       content.innerHTML = `${heading('Configuración','Personaliza la aplicación')}<div class="list"><section class="settings-card"><h3>Conexión segura</h3>${session}</section><section class="settings-card"><h3>Temas</h3><p>Elige el color principal de la aplicación.</p><div class="theme-grid"><button class="theme-option ${state.settings.theme === 'azul' ? 'active' : ''}" data-theme="azul" type="button"><span class="theme-dot" style="background:#0e7490"></span>Azul</button><button class="theme-option ${state.settings.theme === 'turquesa' ? 'active' : ''}" data-theme="turquesa" type="button"><span class="theme-dot" style="background:#0f766e"></span>Turquesa</button><button class="theme-option ${state.settings.theme === 'noche' ? 'active' : ''}" data-theme="noche" type="button"><span class="theme-dot" style="background:#4338ca"></span>Noche</button><button class="theme-option ${state.settings.theme === 'verde' ? 'active' : ''}" data-theme="verde" type="button"><span class="theme-dot" style="background:#15803d"></span>Verde</button><button class="theme-option ${state.settings.theme === 'morado' ? 'active' : ''}" data-theme="morado" type="button"><span class="theme-dot" style="background:#7e22ce"></span>Morado</button><button class="theme-option ${state.settings.theme === 'coral' ? 'active' : ''}" data-theme="coral" type="button"><span class="theme-dot" style="background:#c2410c"></span>Coral</button><button class="theme-option ${state.settings.theme === 'negro' ? 'active' : ''}" data-theme="negro" type="button"><span class="theme-dot" style="background:#000"></span>Negro</button><button class="theme-option ${state.settings.theme === 'blanco' ? 'active' : ''}" data-theme="blanco" type="button"><span class="theme-dot" style="background:#fff;border:1px solid #cbd5e1"></span>Blanco</button></div></section><section class="settings-card"><h3>Fondo de pantalla</h3><p>Cambia el fondo que rodea la aplicación.</p><div class="theme-grid"><button class="theme-option ${state.settings.background === 'claro' ? 'active' : ''}" data-background="claro" type="button"><span class="theme-dot" style="background:#dbe8ef"></span>Claro</button><button class="theme-option ${state.settings.background === 'hielo' ? 'active' : ''}" data-background="hielo" type="button"><span class="theme-dot" style="background:#c4e8f5"></span>Hielo</button><button class="theme-option ${state.settings.background === 'oscuro' ? 'active' : ''}" data-background="oscuro" type="button"><span class="theme-dot" style="background:#111827"></span>Oscuro</button><button class="theme-option ${state.settings.background === 'azul' ? 'active' : ''}" data-background="azul" type="button"><span class="theme-dot" style="background:#075985"></span>Azul</button><button class="theme-option ${state.settings.background === 'verde' ? 'active' : ''}" data-background="verde" type="button"><span class="theme-dot" style="background:#14532d"></span>Verde</button><button class="theme-option ${state.settings.background === 'morado' ? 'active' : ''}" data-background="morado" type="button"><span class="theme-dot" style="background:#3b0764"></span>Morado</button><button class="theme-option ${state.settings.background === 'negro' ? 'active' : ''}" data-background="negro" type="button"><span class="theme-dot" style="background:#000"></span>Negro</button><button class="theme-option ${state.settings.background === 'blanco' ? 'active' : ''}" data-background="blanco" type="button"><span class="theme-dot" style="background:#fff;border:1px solid #cbd5e1"></span>Blanco</button></div></section><section class="settings-card"><h3>Letras</h3><p>Ajusta el tamaño para leer con más comodidad.</p><div class="theme-grid"><button class="theme-option ${state.settings.textSize === 'normal' ? 'active' : ''}" data-text-size="normal" type="button">Normal</button><button class="theme-option ${state.settings.textSize === 'large' ? 'active' : ''}" data-text-size="large" type="button">Grande</button></div></section></div>`;
       document.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', () => { state.settings.theme = button.dataset.theme; persist(); applyTheme(); render(); toast('Tema actualizado'); }));
       document.querySelectorAll('[data-background]').forEach(button => button.addEventListener('click', () => { state.settings.background = button.dataset.background; persist(); applyTheme(); render(); toast('Fondo actualizado'); }));
@@ -274,16 +734,34 @@
     function bindDetails() { document.querySelectorAll('[data-detail]').forEach(el => el.addEventListener('click', () => showDetail(el.dataset.detail, el.dataset.id))); }
     function showDetail(kind, id) {
       const collection = kind === 'appointment' ? [...state.appointments, ...cloudOrders] : kind === 'invoice' ? [...cloudInvoices, ...state.invoices] : kind === 'claim' ? [...cloudClaims, ...state.claims] : state[kind === 'client' ? 'clients' : 'diagnostics'];
-      const item = collection.find(i => i.id === id);
+      const item = collection.find(entry => entry.id === id);
       if (!item) return;
       if (kind === 'invoice') { showInvoicePreview(item); return; }
-      const invoiceLines=(item.items||[]).map(line=>`${line.description}: ${line.quantity} × ${Number(line.unitPrice||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}`).join('\n');
-      const details = kind === 'appointment' ? `${item.service} · ${item.time}${item.endTime?` a ${item.endTime}`:''}\nEstado: ${item.status}${item.phone ? `\nTeléfono: ${item.phone}` : ''}${item.equipmentBtu ? `\nBTU del aire: ${item.equipmentBtu}` : ''}${item.equipmentVoltage ? `\nVoltaje del aire: ${item.equipmentVoltage}` : ''}${item.address ? `\n\nDirección: ${item.address}\nVivienda: ${item.housingType || 'No especificada'}${item.propertyLevel ? `\nNivel: ${item.propertyLevel}` : ''}${item.housingDetails ? `\nDetalles: ${item.housingDetails}` : ''}` : ''}` : kind === 'client' ? `${item.phone}\n${item.address || 'Dirección no registrada'}\nEquipo: ${item.equipment || 'Sin registrar'}` : kind === 'diagnostic' ? `${item.equipment || 'Equipo no indicado'}\n\n${item.result}` : kind === 'invoice' ? `${item.number}${item.ncf?`\nNCF: ${item.ncf}`:''}\n\n${invoiceLines||item.concept}\n\nSubtotal: ${Number(item.subtotal ?? item.amount ?? 0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}\nDescuento: ${Number(item.discount||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}\nITBIS (${Number(item.itbisRate||0)}%): ${Number(item.itbis||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}\nTotal: ${Number(item.amount||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'})}\nMétodo de pago: ${item.paymentMethod||'Pendiente'}${item.dueDate?`\nVence: ${item.dueDate}`:''}${item.notes?`\n\nNotas: ${item.notes}`:''}\nEstado: ${item.status}` : `${item.subject}\n\n${item.description}\n\nEstado: ${item.status}`;
-      alert(`${item.client || item.name}\n\n${details}`);
+
+      const labels = {appointment:'Detalle de la cita', client:'Ficha del cliente', diagnostic:'Diagnóstico', claim:'Reclamación'};
+      const rows = {
+        appointment: [
+          ['Servicio', item.service], ['Fecha', /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') ? formatDate(item.date) : item.date],
+          ['Hora', item.endTime ? item.time + ' a ' + item.endTime : item.time], ['Teléfono', item.phone],
+          ['Capacidad del aire', item.equipmentBtu], ['Voltaje', item.equipmentVoltage], ['Dirección', item.address],
+          ['Vivienda', item.housingType], ['Nivel', item.propertyLevel], ['Detalles', item.housingDetails]
+        ],
+        client: [['Teléfono', item.phone], ['Dirección', item.address], ['Equipo', item.equipment]],
+        diagnostic: [['Equipo', item.equipment], ['Resultado', item.result]],
+        claim: [['Asunto', item.subject], ['Descripción', item.description]]
+      }[kind];
+      const status = ['appointment','claim'].includes(kind) ? item.status : '';
+      document.getElementById('recordDetailKind').textContent = labels[kind];
+      document.getElementById('recordDetailTitle').textContent = item.client || item.name || labels[kind];
+      document.getElementById('recordDetailFields').innerHTML =
+        (status ? `<p class="record-detail-state"><span>Estado</span><strong class="status ${status === 'Recibido' ? 'confirmed' : status === 'Entregado' ? 'delivered' : ''}">${escape(status)}</strong></p>` : '') +
+        `<dl>${rows.filter(([,value]) => String(value ?? '').trim()).map(([label,value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+      document.getElementById('recordDetailDialog').showModal();
     }
-    function showInvoicePreview(f){const currency=new Intl.NumberFormat('es-DO',{style:'currency',currency:'DOP'});const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];const body=document.getElementById('invoicePreviewBody');body.innerHTML=`<article class="invoice-card"><div class="invoice-business"><img src="jonas-clima-pro-icon.png" alt=""><span><strong>Jonas Clima Pro</strong><small>Técnico en refrigeración<br>829-862-5380</small></span><span class="invoice-number"><small>FACTURA</small><strong>${escape(f.number)}</strong></span></div><div class="invoice-meta" style="margin-top:14px"><span><small>CLIENTE</small><strong>${escape(f.client)}</strong><span>${escape(f.phone||'')}</span>${f.address?`<span>${escape(f.address)}</span>`:''}</span><span><small>FECHA</small><strong>${escape(f.date)}</strong>${f.ncf?`<span>NCF: ${escape(f.ncf)}</span>`:''}${f.dueDate?`<span>Vence: ${escape(f.dueDate)}</span>`:''}</span></div><div class="invoice-table"><div class="invoice-row head"><span>Concepto</span><span>Cant.</span><span>Precio</span><span>Importe</span></div>${lines.map(line=>`<div class="invoice-row"><span>${escape(line.description)}</span><span>${escape(line.quantity)}</span><span>${currency.format(Number(line.unitPrice)||0)}</span><span>${currency.format((Number(line.quantity)||0)*(Number(line.unitPrice)||0))}</span></div>`).join('')}</div><div class="invoice-totals"><span>Subtotal</span><strong>${currency.format(Number(f.subtotal??f.amount)||0)}</strong>${Number(f.discount)?`<span>Descuento</span><strong>− ${currency.format(Number(f.discount))}</strong>`:''}<span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${currency.format(Number(f.itbis)||0)}</strong><span class="grand">TOTAL</span><strong class="grand">${currency.format(Number(f.amount)||0)}</strong></div><p class="sub" style="margin-top:18px"><b>Método de pago:</b> ${escape(f.paymentMethod||'Pendiente')}<br><b>Estado:</b> ${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}${f.notes?`<br><b>Notas:</b> ${escape(f.notes)}`:''}</p></article>`;document.getElementById('invoicePreviewWrap').classList.add('show');document.getElementById('invoicePreviewWrap').setAttribute('aria-hidden','false');document.getElementById('printInvoicePreview').dataset.invoiceId=f.id}
+    function showInvoicePreview(f){const currency=new Intl.NumberFormat('es-DO',{style:'currency',currency:'DOP'});const lines=(f.items||[]).length?f.items:[{description:f.concept||'Servicio de refrigeración',quantity:1,unitPrice:Number(f.amount)||0}];const body=document.getElementById('invoicePreviewBody');body.innerHTML=`<article class="invoice-card"><div class="invoice-business"><img src="jonas-clima-pro-logo.jpeg" alt="Jonas Clima Pro"><span class="invoice-number"><small>FACTURA</small><strong>${escape(f.number)}</strong></span></div><div class="invoice-meta" style="margin-top:14px"><span><small>CLIENTE</small><strong>${escape(f.client)}</strong><span>${escape(f.phone||'')}</span>${f.address?`<span>${escape(f.address)}</span>`:''}</span><span><small>FECHA</small><strong>${escape(f.date)}</strong>${f.ncf?`<span>NCF: ${escape(f.ncf)}</span>`:''}${f.dueDate?`<span>Vence: ${escape(f.dueDate)}</span>`:''}</span></div><div class="invoice-table"><div class="invoice-row head"><span>Concepto</span><span>Cant.</span><span>Precio</span><span>Importe</span></div>${lines.map(line=>`<div class="invoice-row"><span>${escape(line.description)}</span><span>${escape(line.quantity)}</span><span>${currency.format(Number(line.unitPrice)||0)}</span><span>${currency.format(lineCents(line)/100)}</span></div>`).join('')}</div><div class="invoice-totals"><span>Subtotal</span><strong>${currency.format(Number(f.subtotal??f.amount)||0)}</strong>${Number(f.discount)?`<span>Descuento</span><strong>− ${currency.format(Number(f.discount))}</strong>`:''}<span>ITBIS (${Number(f.itbisRate)||0}%)</span><strong>${currency.format(Number(f.itbis)||0)}</strong><span class="grand">TOTAL</span><strong class="grand">${currency.format(Number(f.amount)||0)}</strong></div><p class="sub" style="margin-top:18px"><b>Método de pago:</b> ${escape(f.paymentMethod||'Pendiente')}<br><b>Estado:</b> ${['Pago','Pagada'].includes(f.status)?'Pago':'Pendiente'}${f.notes?`<br><b>Notas:</b> ${escape(f.notes)}`:''}</p></article>`;document.getElementById('invoicePreviewWrap').classList.add('show');document.getElementById('invoicePreviewWrap').setAttribute('aria-hidden','false');document.getElementById('printInvoicePreview').dataset.invoiceId=f.id;document.getElementById('pdfInvoicePreview').dataset.invoiceId=f.id}
     function closeInvoicePreview(){const wrap=document.getElementById('invoicePreviewWrap');wrap.classList.remove('show');wrap.setAttribute('aria-hidden','true')}
     const fields = {
+      maintenance: [['client','Cliente *','Nombre del cliente','text'],['phone','Teléfono','Número de contacto','tel'],['equipment','Aire acondicionado','Ej. Aire de la habitación','text'],['date','Fecha del mantenimiento *','Fecha del trabajo','date']],
       appointment: [['client','Cliente *','Nombre del cliente','text'],['date','Día *','Selecciona una fecha','date'],['time','Hora *','Ej. 10:30','time'],['service','Tipo de servicio *','Mantenimiento, reparación...','text']],
       availability: [['date','Día disponible *','Selecciona una fecha','date'],['time','Hora disponible *','Selecciona una hora','time']],
       session: [['email','Correo del administrador *','8298625380mr@gmail.com','email'],['password','Contraseña *','Tu contraseña segura','password']],
@@ -293,13 +771,19 @@
       claim: [['client','Cliente *','Nombre del cliente','text'],['subject','Asunto *','Ej. Incidencia con la instalación','text'],['description','Detalle *','Describe la reclamación','textarea']]
     };
     function openModal(type, preset = {}) {
-      modalType = type; modalPreset = {...preset}; if(type==='invoice'&&!preset.editInvoiceId) modalPreset.draftId=crypto.randomUUID(); const titles = {appointment:'Nueva cita',availability:'Publicar disponibilidad',client:'Nuevo cliente',diagnostic:'Nuevo diagnóstico',invoice:preset.editInvoiceId?'Editar factura':'Crear factura',claim:'Nueva reclamación',session:'Conectar agenda'}; document.getElementById('modalTitle').textContent = titles[type];
-      form.innerHTML = fields[type].map(([name,label,placeholder,input]) => `<div class="field"><label for="${name}">${label}</label>${input === 'textarea' ? `<textarea id="${name}" name="${name}" placeholder="${placeholder}"></textarea>` : `<input id="${name}" name="${name}" type="${input}" placeholder="${placeholder}">`}</div>`).join('') + (type === 'session' ? '<button class="action-button secondary" id="resetPasswordButton" type="button">Olvidé mi contraseña</button>' : '');
+      modalType = type;
+      modalPreset = {...preset};
+      if (type === 'invoice' && !preset.editInvoiceId) modalPreset.draftId = crypto.randomUUID();
+      const titles = {maintenance:'Registrar mantenimiento',appointment:'Nueva cita',availability:'Publicar disponibilidad',client:'Nuevo cliente',diagnostic:'Nuevo diagnóstico',invoice:preset.editInvoiceId?'Editar factura':'Crear factura',claim:'Nueva reclamación',session:'Conectar agenda'}; document.getElementById('modalTitle').textContent = titles[type];
+      form.innerHTML = fields[type].map(([name,label,placeholder,input]) => `<div class="field"><label for="${name}">${label}</label>${input === 'textarea' ? `<textarea id="${name}" name="${name}" placeholder="${placeholder}"${name === 'discount' ? ' min="0" step="0.01"' : ''}></textarea>` : `<input id="${name}" name="${name}" type="${input}" placeholder="${placeholder}"${name === 'discount' ? ' min="0" step="0.01"' : ''}>`}</div>`).join('') + (type === 'session' ? '<button class="action-button secondary" id="resetPasswordButton" type="button">Olvidé mi contraseña</button>' : '');
       Object.entries(preset).forEach(([name,value]) => { const input=form.elements.namedItem(name); if(input) input.value=value || ''; });
       if (type === 'invoice') {
         invoiceDraftLines=(preset.lines||[{description:'',quantity:1,unitPrice:0}]).map(item=>({...item}));
-        form.insertAdjacentHTML('beforeend','<div class="field"><label>Servicios y materiales *</label><div id="invoiceLines"></div><button class="action-button secondary" id="addInvoiceLine" type="button">+ Agregar concepto</button></div><label class="checkbox-field"><input id="applyItbis" name="applyItbis" type="checkbox"> Aplicar ITBIS (18%)</label><div class="invoice-summary" id="invoiceSummary"></div>');
+        form.insertAdjacentHTML('beforeend','<div class="field"><label>Agregar servicio del catálogo</label><select id="invoiceServiceSelect"><option value="">Selecciona un servicio…</option>'+invoiceCatalogOptions()+'</select><details><summary>Editar precios del catálogo</summary><div class="field"><label for="catalogPriceService">Servicio</label><select id="catalogPriceService"><option value="">Selecciona un servicio…</option>'+invoiceCatalogOptions()+'</select></div><div class="field"><label for="catalogFixedPrice">Precio fijo (RD$)</label><input id="catalogFixedPrice" inputmode="decimal" placeholder="Precio unitario" disabled></div><button type="button" id="saveCatalogPrice" class="action-button secondary" disabled>Guardar precio</button><button type="button" id="resetCatalogPrice" class="action-button secondary" disabled>Restaurar precio original</button><p id="catalogPriceStatus" class="catalog-price-status" role="status"></p></details></div><div class="field"><label>Servicios y materiales *</label><div id="invoiceLines"></div><button class="action-button secondary" id="addInvoiceLine" type="button">+ Agregar concepto manual</button></div><label class="checkbox-field"><input id="applyItbis" name="applyItbis" type="checkbox"> Aplicar ITBIS (18%)</label><label class="checkbox-field"><input id="invoiceMaintenanceReminder" name="maintenanceReminder" type="checkbox"> Recordar mantenimiento en 6 meses</label><div class="invoice-summary" id="invoiceSummary"></div>');
         document.getElementById('addInvoiceLine').addEventListener('click',()=>{invoiceDraftLines.push({description:'',quantity:1,unitPrice:0});renderInvoiceLines()});
+        document.getElementById('invoiceServiceSelect').addEventListener('change',event=>{const selected=event.target.value;if(selected==='')return;const service=invoiceServiceCatalog[Number(selected)];if(service){const line={description:service.name,quantity:1,unitPrice:invoiceCatalogPrice(service) ?? ''};const blank=invoiceDraftLines.findIndex(item=>!item.description.trim() && Number(item.unitPrice)===0);if(blank<0)invoiceDraftLines.push(line);else invoiceDraftLines[blank]=line;renderInvoiceLines()}event.target.value='';});
+        bindInvoiceCatalogPrices();
+        document.getElementById('invoiceMaintenanceReminder').addEventListener('change', event => {event.target.dataset.manual = 'true';});
         document.getElementById('applyItbis').checked=!!preset.applyItbis;
         document.getElementById('applyItbis').addEventListener('change',updateInvoiceSummary);
         renderInvoiceLines();
@@ -310,16 +794,183 @@
       }
       modal.classList.add('show'); modal.setAttribute('aria-hidden','false'); setTimeout(()=>{const first=form.querySelector('input,textarea');first?.focus();if((type==='appointment'||type==='availability')&&form.querySelector('[type="date"]')?.showPicker)form.querySelector('[type="date"]').showPicker()},100);
     }
-    function invoiceTotals() {
-      const subtotal=invoiceDraftLines.reduce((sum,item)=>sum+(Number(item.quantity)||0)*(Number(item.unitPrice)||0),0);
-      const discount=Math.min(Math.max(subtotal,0),Math.max(Number(document.getElementById('discount')?.value)||0,0));
-      const taxable=Math.max(subtotal-discount,0);
-      const itbisRate=document.getElementById('applyItbis')?.checked?18:0;
-      const itbis=taxable*itbisRate/100;
-      return {subtotal,discount,itbisRate,itbis,total:taxable+itbis};
+    const lineCents = item => Math.round((Number(item.quantity) || 0) * Math.round((Number(item.unitPrice) || 0) * 100));
+    function invoiceTotals(lines = invoiceDraftLines) {
+      const subtotal = lines.reduce((sum, item) => sum + lineCents(item), 0);
+      const discount = Math.min(subtotal, Math.max(0, Math.round(Number(document.getElementById('discount')?.value || 0) * 100)));
+      const taxable = subtotal - discount;
+      const itbisRate = document.getElementById('applyItbis')?.checked ? 18 : 0;
+      const itbis = Math.round(taxable * itbisRate / 100);
+      return {subtotal: subtotal / 100, discount: discount / 100, itbisRate, itbis: itbis / 100, total: (taxable + itbis) / 100};
     }
-    function updateInvoiceSummary(){const box=document.getElementById('invoiceSummary');if(!box)return;const t=invoiceTotals();const money=value=>Number(value||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'});box.innerHTML=`Subtotal <strong>${money(t.subtotal)}</strong><br>Descuento <strong>− ${money(t.discount)}</strong><br>ITBIS (${t.itbisRate}%) <strong>${money(t.itbis)}</strong><br>Total <strong>${money(t.total)}</strong>`}
-    function renderInvoiceLines(){const wrap=document.getElementById('invoiceLines');if(!wrap)return;wrap.innerHTML=invoiceDraftLines.map((item,index)=>`<div class="invoice-line"><div class="invoice-line-grid"><div class="field"><label>Descripción</label><input data-line-description="${index}" value="${escape(item.description)}" placeholder="Servicio, pieza o material"></div><div class="field"><label>Cantidad</label><input data-line-quantity="${index}" type="number" min="0.01" step="0.01" value="${Number(item.quantity)||1}"></div><div class="field"><label>Precio unitario RD$</label><input data-line-price="${index}" type="number" min="0" step="0.01" value="${Number(item.unitPrice)||0}"></div></div>${invoiceDraftLines.length>1?`<button class="invoice-line-remove" data-remove-line="${index}" type="button">Quitar concepto</button>`:''}</div>`).join('');wrap.querySelectorAll('[data-line-description]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineDescription)].description=input.value}));wrap.querySelectorAll('[data-line-quantity]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineQuantity)].quantity=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-price]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.linePrice)].unitPrice=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-remove-line]').forEach(button=>button.addEventListener('click',()=>{invoiceDraftLines.splice(Number(button.dataset.removeLine),1);renderInvoiceLines()}));document.getElementById('discount')?.addEventListener('input',updateInvoiceSummary);updateInvoiceSummary()}
+    function updateInvoiceSummary(){
+      const reminder = document.getElementById('invoiceMaintenanceReminder');
+      if (reminder && !modalPreset.editInvoiceId && !reminder.dataset.manual) {
+        reminder.checked = invoiceDraftLines.some(item => /mantenimiento preventivo|limpieza profunda|mantenimiento.{0,35}\baire|aire.{0,35}\bmantenimiento/i.test(item.description || ''));
+      }
+      const box=document.getElementById('invoiceSummary');if(!box)return;const t=invoiceTotals(invoiceDraftLines.filter(line=>String(line.description||'').trim()));const money=value=>Number(value||0).toLocaleString('es-DO',{style:'currency',currency:'DOP'});box.innerHTML=`Subtotal <strong>${money(t.subtotal)}</strong><br>Descuento <strong>− ${money(t.discount)}</strong><br>ITBIS (${t.itbisRate}%) <strong>${money(t.itbis)}</strong><br>Total <strong>${money(t.total)}</strong>`}
+    const invoiceServiceCatalog = [
+      {name:'Instalación básica',price:2500},
+      {name:'Instalación moderna',price:3000},
+      {name:'Instalación eléctrica',price:1200},
+      {name:'Carga de refrigerante',price:1500},
+      {name:'Diagnóstico al equipo',price:600},
+      {name:'Mantenimiento preventivo',price:1500},
+      {name:'Limpieza profunda',price:2500},
+      {name:'Desinstalación de aire',price:1500},
+      {name:'Instalación de lámpara grande',price:1500},
+      {name:'Instalación de lámpara pequeña',price:750},
+      {name:'Instalación de espejo grande',price:1500},
+      {name:'Instalación de espejo pequeño',price:800},
+      {name:'Instalación de televisión',price:1000},
+      {name:"Reubicación de aire acondicionado",price:null},
+      {name:"Detección de fugas de refrigerante",price:null},
+      {name:"Cambio de capacitor de aire acondicionado",price:null},
+      {name:"Cambio de sensor de aire acondicionado",price:null},
+      {name:"Destape de drenaje de aire acondicionado",price:null},
+      {name:"Tubería adicional de aire acondicionado (por metro)",price:null},
+      {name:"Drenaje adicional de aire acondicionado (por metro)",price:null},
+      {name:"Diagnóstico de nevera o congelador",price:null},
+      {name:"Limpieza del condensador de nevera o congelador",price:null},
+      {name:"Cambio de goma de puerta de nevera o congelador",price:null},
+      {name:"Cambio de termostato de nevera o congelador",price:null},
+      {name:"Cambio de relé de arranque de nevera o congelador",price:null},
+      {name:"Cambio de ventilador de nevera o congelador",price:null},
+      {name:"Reparación del sistema de deshielo",price:null},
+      {name:"Cambio de compresor de nevera o congelador",price:null},
+      {name:"Instalación de lavadora",price:null},
+      {name:"Instalación de secadora",price:null},
+      {name:"Diagnóstico de lavadora",price:null},
+      {name:"Diagnóstico de secadora",price:null},
+      {name:"Limpieza de filtro de lavadora o secadora",price:null},
+      {name:"Cambio de bomba de desagüe de lavadora",price:null},
+      {name:"Cambio de manguera de lavadora",price:null},
+      {name:"Cambio de válvula de entrada de lavadora",price:null},
+      {name:"Cambio de correa de lavadora o secadora",price:null},
+      {name:"Limpieza de ducto de secadora",price:null},
+      {name:"Instalación de plafón",price:null},
+      {name:"Instalación de lámpara LED",price:null},
+      {name:"Instalación de abanico de techo",price:null},
+      {name:"Instalación de extractor",price:null},
+      {name:"Electricidad",price:null},
+      {name:"Ranuras",price:null},
+      {name:"Instalación de extractor de baño",price:null},
+      {name:"Instalación de tomacorriente",price:null},
+      {name:"Instalación de interruptor",price:null},
+      {name:"Instalación de timbre",price:null},
+      {name:"Instalación de protector de voltaje",price:null},
+      {name:"Diagnóstico de falla eléctrica",price:null},
+      {name:"Instalación de circuito dedicado para aire acondicionado",price:null},
+      {name:"Cambio de soporte de televisión",price:null},
+      {name:"Instalación de barra de sonido",price:null},
+      {name:"Organización de cables",price:null},
+      {name:"Instalación de repisa",price:null},
+      {name:"Instalación de cuadro",price:null},
+      {name:"Instalación de cortinero",price:null},
+      {name:"Instalación de persiana",price:null},
+      {name:"Soporte de pared para televisión",price:null},
+      {name:"Canaleta para cables (por metro)",price:null},
+      {name:"Anclajes para montaje",price:null},
+      {name:"Configuración de router",price:null},
+      {name:"Instalación de repetidor Wi-Fi",price:null},
+      {name:"Instalación de punto de red",price:null},
+      {name:"Instalación de cámara de seguridad",price:null},
+      {name:"Configuración de DVR/NVR",price:null},
+      {name:"Instalación de videoportero",price:null},
+      {name:"Configuración de cerradura inteligente",price:null},
+      {name:"Cambio de grifo",price:null},
+      {name:"Instalación de ducha",price:null},
+      {name:"Cambio de sifón",price:null},
+      {name:"Reparación de fuga de agua visible",price:null},
+      {name:"Cambio de accesorios del inodoro",price:null},
+      {name:"Instalación de filtro de agua",price:null},
+      {name:"Diagnóstico de bomba de agua",price:null},
+      {name:"Cambio de flotador de tinaco",price:null},
+      {name:"Diagnóstico de inversor",price:null},
+      {name:"Revisión de baterías de respaldo",price:null},
+      {name:"Mantenimiento de UPS",price:null},
+      {name:"Reemplazo de baterías de respaldo",price:null},
+      {name:"Revisión de conexiones de respaldo eléctrico",price:null},
+      {name:"Instalación de inversor o sistema de respaldo",price:null}
+    ];
+    const invoiceCatalogStorageKey = 'jonas-clima-pro-catalog-prices';
+
+    function readInvoiceCatalogPrices() {
+      try {
+        const prices = JSON.parse(localStorage.getItem(invoiceCatalogStorageKey));
+        return prices && typeof prices === 'object' && !Array.isArray(prices) ? prices : {};
+      } catch {
+        return {};
+      }
+    }
+    function invoiceCatalogPrice(service, prices = readInvoiceCatalogPrices()) {
+      const saved = Object.hasOwn(prices, service.name) ? prices[service.name] : null;
+      return Number.isFinite(saved) && saved >= 0 ? saved : service.price;
+    }
+    function invoiceCatalogOptions() {
+      const prices = readInvoiceCatalogPrices();
+      return invoiceServiceCatalog.map((service, index) => {
+        const price = invoiceCatalogPrice(service, prices);
+        const label = price === null ? 'Precio manual' : 'RD$ ' + price.toLocaleString('es-DO');
+        return `<option value="${index}">${escape(service.name)} — ${label}</option>`;
+      }).join('');
+    }
+    function bindInvoiceCatalogPrices() {
+      const menu = document.getElementById('invoiceServiceSelect');
+      const select = document.getElementById('catalogPriceService');
+      const input = document.getElementById('catalogFixedPrice');
+      const savePrice = document.getElementById('saveCatalogPrice');
+      const resetPrice = document.getElementById('resetCatalogPrice');
+      const status = document.getElementById('catalogPriceStatus');
+      const selectedService = () => select.value === '' ? null : invoiceServiceCatalog[Number(select.value)];
+      function refreshEditor() {
+        const service = selectedService();
+        const prices = readInvoiceCatalogPrices();
+        input.disabled = savePrice.disabled = !service;
+        input.value = service ? invoiceCatalogPrice(service, prices) ?? '' : '';
+        resetPrice.disabled = !service || !Object.hasOwn(prices, service.name);
+      }
+      function saveSetting(restore = false) {
+        const service = selectedService();
+        if (!service) return;
+        const value = input.value.trim().replace(',', '.');
+        if (!restore && (!/^\d+(?:\.\d{1,2})?$/.test(value) || !Number.isSafeInteger(Math.round(Number(value) * 100)))) {
+          status.textContent = 'Escribe un precio válido con hasta dos decimales.';
+          input.focus();
+          return;
+        }
+        const prices = readInvoiceCatalogPrices();
+        if (restore) delete prices[service.name];
+        else prices[service.name] = Number(value);
+        try {
+          localStorage.setItem(invoiceCatalogStorageKey, JSON.stringify(prices));
+        } catch {
+          status.textContent = 'No se pudo guardar el precio en este navegador.';
+          return;
+        }
+        persist();
+        const options = invoiceCatalogOptions();
+        for (const control of [menu, select]) {
+          const selection = control.value;
+          control.innerHTML = '<option value="">Selecciona un servicio…</option>' + options;
+          control.value = selection;
+        }
+        refreshEditor();
+        status.textContent = restore ? 'Precio original restaurado.' : 'Precio guardado para futuras facturas.';
+      }
+      select.addEventListener('change', () => {
+        status.textContent = '';
+        refreshEditor();
+      });
+      savePrice.addEventListener('click', () => saveSetting());
+      resetPrice.addEventListener('click', () => saveSetting(true));
+      input.addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        saveSetting();
+      });
+    }
+    function renderInvoiceLines(){const wrap=document.getElementById('invoiceLines');if(!wrap)return;wrap.innerHTML=invoiceDraftLines.map((item,index)=>`<div class="invoice-line"><div class="invoice-line-grid"><div class="field"><label>Descripción</label><input data-line-description="${index}" value="${escape(item.description)}" placeholder="Servicio, pieza o material"></div><div class="field"><label>Cantidad</label><input data-line-quantity="${index}" type="number" min="0.01" step="0.01" value="${Number(item.quantity)||1}"></div><div class="field"><label>Precio unitario RD$</label><input data-line-price="${index}" type="number" min="0" step="0.01" value="${item.unitPrice === '' ? '' : Number(item.unitPrice)||0}" placeholder="Escribe el precio"></div></div>${invoiceDraftLines.length>1?`<button class="invoice-line-remove" data-remove-line="${index}" type="button">Quitar concepto</button>`:''}</div>`).join('');wrap.querySelectorAll('[data-line-description]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineDescription)].description=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-quantity]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.lineQuantity)].quantity=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-line-price]').forEach(input=>input.addEventListener('input',()=>{invoiceDraftLines[Number(input.dataset.linePrice)].unitPrice=input.value;updateInvoiceSummary()}));wrap.querySelectorAll('[data-remove-line]').forEach(button=>button.addEventListener('click',()=>{invoiceDraftLines.splice(Number(button.dataset.removeLine),1);renderInvoiceLines()}));document.getElementById('discount')?.addEventListener('input',updateInvoiceSummary);updateInvoiceSummary()}
     async function resetAdminPassword() {
       if (!window.jonasCloud) { toast('La conexión no está disponible'); return; }
       const email = document.getElementById('email').value.trim();
@@ -328,8 +979,44 @@
       catch { toast('No se pudo enviar el enlace de recuperación'); }
     }
     function closeModal() { modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); modalType=null; }
+    async function createCloudInvoice(invoice, preset, year) {
+      const {db, firebase} = jonasCloud;
+      const ref = db.collection('invoices').doc(preset.draftId);
+      const counter = db.collection('jcpCounters').doc('invoices');
+      await db.runTransaction(async transaction => {
+        if ((await transaction.get(ref)).exists) return;
+        const snapshot = await transaction.get(counter);
+        const sequences = snapshot.data()?.sequences || {};
+        const previous = sequences[year] ?? 0;
+        if (!Number.isSafeInteger(previous) || previous < 0 || previous >= Number.MAX_SAFE_INTEGER) {
+          throw new Error('Contador de facturas inválido');
+        }
+        const next = previous + 1;
+        transaction.set(counter, {sequences:{...sequences,[year]:next}}, {merge:true});
+        const {id, ...fields} = invoice;
+        transaction.set(ref, {
+          ...fields,
+          number:`F-N-${year}-${String(next).padStart(3,'0')}`,
+          clientId:preset.clientId || '',
+          orderId:preset.orderId || '',
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+    }
     async function save() {
       const data = Object.fromEntries(new FormData(form));
+      if (modalType === 'maintenance') {
+        if (!data.client?.trim() || !data.date || data.date > maintenanceToday()) {
+          toast('Escribe el cliente y una fecha de mantenimiento que ya haya ocurrido.');
+          return;
+        }
+        addMaintenanceReminder(data);
+        persist();
+        closeModal();
+        render();
+        toast('Recordatorio programado a seis meses');
+        return;
+      }
       if (modalType === 'session') {
         if (!data.email || !data.password) { toast('Escribe tu correo y contraseña'); return; }
         try {
@@ -350,27 +1037,65 @@
       if (modalType === 'appointment') state.appointments.push({id,...data,status:'Pendiente'});
       if (modalType === 'diagnostic') state.diagnostics.unshift({id,...data,date:'Hoy'});
       if (modalType === 'invoice') {
-        const lines=invoiceDraftLines.map(item=>({description:String(item.description||'').trim(),quantity:Number(item.quantity),unitPrice:Number(item.unitPrice)}));
-        if(lines.some(item=>!item.description||!Number.isFinite(item.quantity)||item.quantity<=0||!Number.isFinite(item.unitPrice)||item.unitPrice<0)){toast('Revisa la descripción, cantidad y precio de cada concepto');return}
+        if (invoiceDraftLines.some(item => String(item.description || '').trim() && item.unitPrice === '')) {
+          toast('Completa el precio unitario de cada concepto');
+          return;
+        }
+        const lines=invoiceDraftLines.map(item=>({description:String(item.description||'').trim(),quantity:Number(item.quantity),unitPrice:Number(item.unitPrice)})).filter(item=>item.description);
         if(!lines.length){toast('Agrega por lo menos un concepto a la factura');return}
-        invoiceDraftLines=lines;const totals=invoiceTotals();const concept=lines.map(item=>item.description).join(' + ');
-        const invoice = {id:modalPreset.editInvoiceId||modalPreset.draftId,number:modalPreset.number||`F-${new Date().getFullYear()}-${modalPreset.draftId.replace(/-/g,'').toUpperCase()}`,client:data.client,phone:data.phone || modalPreset.phone || '',address:data.address||'',ncf:data.ncf||'',dueDate:data.dueDate||'',paymentMethod:data.paymentMethod||'Pendiente',notes:data.notes||'',items:lines,concept,subtotal:totals.subtotal,discount:totals.discount,itbisRate:totals.itbisRate,itbis:totals.itbis,amount:totals.total,status:modalPreset.status||'Pendiente',date:modalPreset.date||new Date().toLocaleDateString('es-DO')};
-        if(modalPreset.editInvoiceId){if(modalPreset.remoteId&&(!window.jonasCloud||!cloudUser)){toast('Conecta la cuenta para editar esta factura');return}if(modalPreset.remoteId&&window.jonasCloud&&cloudUser){try{const updated={...invoice,clientId:modalPreset.clientId||'',orderId:modalPreset.orderId||'',updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()};delete updated.id;await jonasCloud.db.collection('invoices').doc(modalPreset.remoteId).update(updated);closeModal();toast('Factura actualizada y sincronizada');return}catch{toast('No se pudo actualizar la factura');return}}const index=state.invoices.findIndex(item=>item.id===modalPreset.editInvoiceId);if(index>=0)state.invoices[index]=invoice;persist();closeModal();render();toast('Factura actualizada');return}
-        if (modalPreset.clientId && (!window.jonasCloud || !cloudUser)) { toast('Conecta la cuenta para facturar al cliente'); return; }
-        if (window.jonasCloud && cloudUser) {
-          try { await jonasCloud.db.collection('invoices').doc(modalPreset.draftId).set({...invoice,clientId:modalPreset.clientId || '',orderId:modalPreset.orderId || '',createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()}); closeModal(); render(); toast(modalPreset.clientId?'Factura enviada al cliente':'Factura guardada en la nube'); return; }
-          catch { toast('No se pudo sincronizar la factura'); return; }
+        if (!form.reportValidity()) return;
+        if (lines.some(item=>!Number.isFinite(item.quantity)||item.quantity<=0||!Number.isFinite(item.unitPrice)||item.unitPrice<0)) { toast('Revisa las cantidades y los precios'); return; }
+        const totals=invoiceTotals(lines);
+        if (!Number.isFinite(totals.total)) { toast('Revisa los importes de la factura'); return; }
+        const isInvoiceAdmin = window.jonasCloud && cloudUser?.uid === privateSyncAdminUid;
+        if (modalPreset.remoteId || modalPreset.clientId || (cloudUser && !modalPreset.editInvoiceId)) {
+          if (!isInvoiceAdmin) { toast('Conecta la agenda para guardar esta factura'); return; }
+        }
+        const concept=lines.map(item=>item.description).join(' + ');
+        const year = new Date().getFullYear();
+        const invoice = {id:modalPreset.editInvoiceId||modalPreset.draftId,number:modalPreset.number||`F-L-${year}-${modalPreset.draftId.toUpperCase()}`,client:data.client,phone:data.phone || modalPreset.phone || '',address:data.address||'',ncf:data.ncf||'',dueDate:data.dueDate||'',paymentMethod:data.paymentMethod||'Pendiente',notes:data.notes||'',items:lines,concept,subtotal:totals.subtotal,discount:totals.discount,itbisRate:totals.itbisRate,itbis:totals.itbis,amount:totals.total,status:modalPreset.status||'Pendiente',date:modalPreset.date||new Date().toLocaleDateString('es-DO')};
+        if(modalPreset.editInvoiceId){if(modalPreset.remoteId&&window.jonasCloud&&cloudUser){try{const updated={...invoice,clientId:modalPreset.clientId||'',orderId:modalPreset.orderId||'',updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()};delete updated.id;await jonasCloud.db.collection('invoices').doc(modalPreset.remoteId).update(updated);closeModal();toast('Factura actualizada y sincronizada');return}catch{toast('No se pudo actualizar la factura');return}}const index=state.invoices.findIndex(item=>item.id===modalPreset.editInvoiceId);if(index>=0)state.invoices[index]=invoice;persist();closeModal();render();toast('Factura actualizada');return}
+        const scheduleMaintenance = () => {
+          if (!data.maintenanceReminder) return;
+          const equipment = lines.find(item => /aire acondicionado/i.test(item.description))?.description;
+          addMaintenanceReminder({client:invoice.client, phone:invoice.phone, equipment, date:maintenanceToday()});
+        };
+        if (isInvoiceAdmin) {
+          try {
+            await createCloudInvoice(invoice, modalPreset, year);
+            scheduleMaintenance();
+            if (data.maintenanceReminder) persist();
+            closeModal();
+            render();
+            toast(data.maintenanceReminder ? 'Factura sincronizada y recordatorio programado' : modalPreset.clientId ? 'Factura enviada al cliente' : 'Factura guardada en la nube');
+          } catch {
+            toast('No se pudo sincronizar la factura. Intenta guardar de nuevo.');
+          }
+          return;
         }
         state.invoices.unshift(invoice);
+        scheduleMaintenance();
       }
       if (modalType === 'claim') state.claims.unshift({id,...data,status:'Pendiente',date:'Hoy'});
-      persist(); closeModal(); render(); toast(modalType === 'client' ? 'Cliente añadido' : modalType === 'appointment' ? 'Cita agendada' : modalType === 'diagnostic' ? 'Diagnóstico guardado' : modalType === 'invoice' ? 'Factura creada' : 'Reclamación registrada');
+      persist(); closeModal(); render(); toast(modalType === 'client' ? 'Cliente añadido' : modalType === 'appointment' ? 'Cita agendada' : modalType === 'diagnostic' ? 'Diagnóstico guardado' : modalType === 'invoice' ? (data.maintenanceReminder ? 'Factura creada y recordatorio programado' : 'Factura creada') : 'Reclamación registrada');
     }
     let toastTimer; function toast(message) { const el=document.getElementById('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
-    document.querySelectorAll('.tab').forEach(button => button.addEventListener('click',()=>{ activeTab=button.dataset.tab; render(); }));
+    document.querySelectorAll('.tab[data-tab]').forEach(button => button.addEventListener('click',()=>{ activeTab=button.dataset.tab; render(); }));
     document.getElementById('headerSettings').addEventListener('click',()=>{ activeTab='settings'; render(); });
+    document.getElementById('createInvoiceNav').addEventListener('click', () => {
+      activeTab = 'invoices';
+      render();
+      openModal('invoice');
+    });
+    document.getElementById('pdfInvoicePreview').addEventListener('click', event => downloadInvoicePdf(event.currentTarget.dataset.invoiceId));
     document.getElementById('addButton').addEventListener('click',()=>openModal(activeTab === 'agenda' ? 'appointment' : activeTab === 'clients' ? 'client' : activeTab === 'diagnostics' ? 'diagnostic' : activeTab === 'invoices' ? 'invoice' : 'claim'));
-    document.getElementById('cancelButton').addEventListener('click',closeModal); document.getElementById('saveButton').addEventListener('click',async event=>{const button=event.currentTarget;if(button.disabled)return;button.disabled=true;try{await save()}finally{button.disabled=false}});
+    document.getElementById('cancelButton').addEventListener('click',closeModal); document.getElementById('saveButton').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try { await save(); }
+      catch { toast('No se pudo guardar. Revisa la conexión o el almacenamiento.'); }
+      finally { button.disabled = false; }
+    });
     modal.addEventListener('click',e=>{if(e.target === modal) closeModal();});
     document.getElementById('closeInvoicePreview').addEventListener('click',closeInvoicePreview); document.getElementById('printInvoicePreview').addEventListener('click',event=>printInvoice(event.currentTarget.dataset.invoiceId)); document.getElementById('invoicePreviewWrap').addEventListener('click',event=>{if(event.target===event.currentTarget)closeInvoicePreview()});
     function cloudOrderToAppointment(doc) {
@@ -394,10 +1119,24 @@
         render();
       }, () => { cloudOrders = []; if (activeTab === 'agenda') render(); });
     }
-    function cloudInvoice(doc) { const item=doc.data(); return {...item,id:`cloud-invoice-${doc.id}`,remoteId:doc.id}; }
+    function cloudInvoice(doc) { return {...doc.data(),id:`cloud-invoice-${doc.id}`,remoteId:doc.id}; }
     function startCloudInvoices() {
       stopCloudInvoices?.();
-      stopCloudInvoices = jonasCloud.db.collection('invoices').onSnapshot(snapshot=>{cloudInvoices=snapshot.docs.map(cloudInvoice);if(activeTab==='invoices')render();},error=>{console.error('Error al leer facturas:',error);if(activeTab==='invoices')toast('No se pudieron sincronizar las facturas');});
+      stopCloudInvoices = null;
+      cloudInvoices = [];
+      if (cloudUser?.uid !== privateSyncAdminUid) return;
+      stopCloudInvoices = jonasCloud.db.collection('invoices').onSnapshot(snapshot => {
+        if (cloudUser?.uid !== privateSyncAdminUid) return;
+        cloudInvoices = snapshot.docs.map(cloudInvoice);
+        if (activeTab === 'invoices') render();
+      }, error => {
+        cloudInvoices = [];
+        console.error('Error al leer facturas:', error);
+        if (activeTab === 'invoices') {
+          render();
+          toast('No se pudieron sincronizar las facturas');
+        }
+      });
     }
     function startCloudClaims() {
       stopCloudClaims?.();
@@ -407,8 +1146,24 @@
       stopCloudAvailability?.();
       stopCloudAvailability = jonasCloud.db.collection('availability').onSnapshot(snapshot=>{cloudAvailability=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));if(activeTab==='agenda')render();},()=>{cloudAvailability=[];if(activeTab==='agenda')render();});
     }
-    if (window.jonasCloud) jonasCloud.auth.onAuthStateChanged(user => { cloudUser = user; if (user) { startCloudOrders(); startCloudInvoices(); startCloudClaims(); startCloudAvailability(); } else { stopCloudOrders?.(); stopCloudOrders=null; cloudOrders=[]; stopCloudInvoices?.(); stopCloudInvoices=null; cloudInvoices=[]; stopCloudClaims?.(); stopCloudClaims=null; cloudClaims=[]; stopCloudAvailability?.(); stopCloudAvailability=null; cloudAvailability=[]; } if (activeTab === 'settings' || activeTab === 'agenda' || activeTab === 'invoices' || activeTab === 'claims') render(); });
-    window.addEventListener('focus', () => refreshCloudOrders(false));
+    privateRecordBaseline = privateRecords();
+    if (window.jonasCloud) jonasCloud.auth.onAuthStateChanged(user => { cloudUser = user; if (user) { syncPrivateRecords(); startCloudOrders(); startCloudInvoices(); startCloudClaims(); startCloudAvailability(); } else { stopCloudOrders?.(); stopCloudOrders=null; cloudOrders=[]; stopCloudInvoices?.(); stopCloudInvoices=null; cloudInvoices=[]; stopCloudClaims?.(); stopCloudClaims=null; cloudClaims=[]; stopCloudAvailability?.(); stopCloudAvailability=null; cloudAvailability=[]; } if (activeTab === 'settings' || activeTab === 'agenda' || activeTab === 'invoices' || activeTab === 'claims') render(); });
+    window.addEventListener('focus', () => { refreshCloudOrders(false); notifyDueMaintenance(); syncPrivateRecords(); });
+    window.addEventListener('online', syncPrivateRecords);
+    window.addEventListener('load', notifyDueMaintenance);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && activeTab === 'agenda') render();
+      notifyDueMaintenance();
+    });
+    let lastReminderDate = maintenanceToday();
+    setInterval(() => {
+      const today = maintenanceToday();
+      if (today !== lastReminderDate && !document.hidden) {
+        lastReminderDate = today;
+        if (activeTab === 'agenda') render();
+      }
+      notifyDueMaintenance();
+    }, 60000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshCloudOrders(false); });
     async function updateApplication(){const button=document.getElementById('updateAppButton');button.disabled=true;button.textContent='Buscando actualización…';try{if('serviceWorker'in navigator){const registrations=await navigator.serviceWorker.getRegistrations();await Promise.all(registrations.map(registration=>registration.update()))}if('caches'in window){const names=await caches.keys();await Promise.all(names.map(name=>caches.delete(name)))}button.textContent='Actualización lista';const url=new URL(location.href);url.searchParams.set('actualizado',Date.now());location.replace(url.toString())}catch{button.disabled=false;button.textContent='↻ Actualizar app';toast('No se pudo actualizar. Revisa tu conexión')}}
     document.getElementById('updateAppButton').addEventListener('click',updateApplication);
@@ -418,3 +1173,4 @@
   </script>
 </body>
 </html>
+
