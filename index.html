@@ -771,7 +771,10 @@
       claim: [['client','Cliente *','Nombre del cliente','text'],['subject','Asunto *','Ej. Incidencia con la instalación','text'],['description','Detalle *','Describe la reclamación','textarea']]
     };
     function openModal(type, preset = {}) {
-      modalType = type; modalPreset = preset; const titles = {maintenance:'Registrar mantenimiento',appointment:'Nueva cita',availability:'Publicar disponibilidad',client:'Nuevo cliente',diagnostic:'Nuevo diagnóstico',invoice:preset.editInvoiceId?'Editar factura':'Crear factura',claim:'Nueva reclamación',session:'Conectar agenda'}; document.getElementById('modalTitle').textContent = titles[type];
+      modalType = type;
+      modalPreset = {...preset};
+      if (type === 'invoice' && !preset.editInvoiceId) modalPreset.draftId = crypto.randomUUID();
+      const titles = {maintenance:'Registrar mantenimiento',appointment:'Nueva cita',availability:'Publicar disponibilidad',client:'Nuevo cliente',diagnostic:'Nuevo diagnóstico',invoice:preset.editInvoiceId?'Editar factura':'Crear factura',claim:'Nueva reclamación',session:'Conectar agenda'}; document.getElementById('modalTitle').textContent = titles[type];
       form.innerHTML = fields[type].map(([name,label,placeholder,input]) => `<div class="field"><label for="${name}">${label}</label>${input === 'textarea' ? `<textarea id="${name}" name="${name}" placeholder="${placeholder}"${name === 'discount' ? ' min="0" step="0.01"' : ''}></textarea>` : `<input id="${name}" name="${name}" type="${input}" placeholder="${placeholder}"${name === 'discount' ? ' min="0" step="0.01"' : ''}>`}</div>`).join('') + (type === 'session' ? '<button class="action-button secondary" id="resetPasswordButton" type="button">Olvidé mi contraseña</button>' : '');
       Object.entries(preset).forEach(([name,value]) => { const input=form.elements.namedItem(name); if(input) input.value=value || ''; });
       if (type === 'invoice') {
@@ -976,6 +979,30 @@
       catch { toast('No se pudo enviar el enlace de recuperación'); }
     }
     function closeModal() { modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); modalType=null; }
+    async function createCloudInvoice(invoice, preset, year) {
+      const {db, firebase} = jonasCloud;
+      const ref = db.collection('invoices').doc(preset.draftId);
+      const counter = db.collection('jcpCounters').doc('invoices');
+      await db.runTransaction(async transaction => {
+        if ((await transaction.get(ref)).exists) return;
+        const snapshot = await transaction.get(counter);
+        const sequences = snapshot.data()?.sequences || {};
+        const previous = sequences[year] ?? 0;
+        if (!Number.isSafeInteger(previous) || previous < 0 || previous >= Number.MAX_SAFE_INTEGER) {
+          throw new Error('Contador de facturas inválido');
+        }
+        const next = previous + 1;
+        transaction.set(counter, {sequences:{...sequences,[year]:next}}, {merge:true});
+        const {id, ...fields} = invoice;
+        transaction.set(ref, {
+          ...fields,
+          number:`F-N-${year}-${String(next).padStart(3,'0')}`,
+          clientId:preset.clientId || '',
+          orderId:preset.orderId || '',
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+    }
     async function save() {
       const data = Object.fromEntries(new FormData(form));
       if (modalType === 'maintenance') {
@@ -1020,25 +1047,31 @@
         if (lines.some(item=>!Number.isFinite(item.quantity)||item.quantity<=0||!Number.isFinite(item.unitPrice)||item.unitPrice<0)) { toast('Revisa las cantidades y los precios'); return; }
         const totals=invoiceTotals(lines);
         if (!Number.isFinite(totals.total)) { toast('Revisa los importes de la factura'); return; }
-        if (modalPreset.remoteId || modalPreset.clientId) {
-          if (!window.jonasCloud || !cloudUser) { toast('Conecta la agenda para guardar esta factura'); return; }
+        const isInvoiceAdmin = window.jonasCloud && cloudUser?.uid === privateSyncAdminUid;
+        if (modalPreset.remoteId || modalPreset.clientId || (cloudUser && !modalPreset.editInvoiceId)) {
+          if (!isInvoiceAdmin) { toast('Conecta la agenda para guardar esta factura'); return; }
         }
         const concept=lines.map(item=>item.description).join(' + ');
-        const invoice = {id:modalPreset.editInvoiceId||id,number:modalPreset.number||`F-${new Date().getFullYear()}-${String(state.invoices.length + cloudInvoices.length + 1).padStart(3,'0')}`,client:data.client,phone:data.phone || modalPreset.phone || '',address:data.address||'',ncf:data.ncf||'',dueDate:data.dueDate||'',paymentMethod:data.paymentMethod||'Pendiente',notes:data.notes||'',items:lines,concept,subtotal:totals.subtotal,discount:totals.discount,itbisRate:totals.itbisRate,itbis:totals.itbis,amount:totals.total,status:modalPreset.status||'Pendiente',date:modalPreset.date||new Date().toLocaleDateString('es-DO')};
+        const year = new Date().getFullYear();
+        const invoice = {id:modalPreset.editInvoiceId||modalPreset.draftId,number:modalPreset.number||`F-L-${year}-${modalPreset.draftId.toUpperCase()}`,client:data.client,phone:data.phone || modalPreset.phone || '',address:data.address||'',ncf:data.ncf||'',dueDate:data.dueDate||'',paymentMethod:data.paymentMethod||'Pendiente',notes:data.notes||'',items:lines,concept,subtotal:totals.subtotal,discount:totals.discount,itbisRate:totals.itbisRate,itbis:totals.itbis,amount:totals.total,status:modalPreset.status||'Pendiente',date:modalPreset.date||new Date().toLocaleDateString('es-DO')};
         if(modalPreset.editInvoiceId){if(modalPreset.remoteId&&window.jonasCloud&&cloudUser){try{const updated={...invoice,clientId:modalPreset.clientId||'',orderId:modalPreset.orderId||'',updatedAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()};delete updated.id;await jonasCloud.db.collection('invoices').doc(modalPreset.remoteId).update(updated);closeModal();toast('Factura actualizada y sincronizada');return}catch{toast('No se pudo actualizar la factura');return}}const index=state.invoices.findIndex(item=>item.id===modalPreset.editInvoiceId);if(index>=0)state.invoices[index]=invoice;persist();closeModal();render();toast('Factura actualizada');return}
         const scheduleMaintenance = () => {
           if (!data.maintenanceReminder) return;
           const equipment = lines.find(item => /aire acondicionado/i.test(item.description))?.description;
           addMaintenanceReminder({client:invoice.client, phone:invoice.phone, equipment, date:maintenanceToday()});
         };
-        if (modalPreset.clientId && window.jonasCloud && cloudUser) {
-          try { const invoiceData = {...invoice};
-            delete invoiceData.id;
-            await jonasCloud.db.collection('invoices').add({...invoiceData,clientId:modalPreset.clientId,orderId:modalPreset.orderId || '',createdAt:jonasCloud.firebase.firestore.FieldValue.serverTimestamp()});
+        if (isInvoiceAdmin) {
+          try {
+            await createCloudInvoice(invoice, modalPreset, year);
             scheduleMaintenance();
             if (data.maintenanceReminder) persist();
-            closeModal(); render(); toast(data.maintenanceReminder ? 'Factura enviada y recordatorio programado' : 'Factura enviada al cliente'); return; }
-          catch { toast('No se pudo sincronizar la factura'); return; }
+            closeModal();
+            render();
+            toast(data.maintenanceReminder ? 'Factura sincronizada y recordatorio programado' : modalPreset.clientId ? 'Factura enviada al cliente' : 'Factura guardada en la nube');
+          } catch {
+            toast('No se pudo sincronizar la factura. Intenta guardar de nuevo.');
+          }
+          return;
         }
         state.invoices.unshift(invoice);
         scheduleMaintenance();
@@ -1089,7 +1122,21 @@
     function cloudInvoice(doc) { return {...doc.data(),id:`cloud-invoice-${doc.id}`,remoteId:doc.id}; }
     function startCloudInvoices() {
       stopCloudInvoices?.();
-      stopCloudInvoices = jonasCloud.db.collection('invoices').onSnapshot(snapshot=>{cloudInvoices=snapshot.docs.map(cloudInvoice);if(activeTab==='invoices')render();},()=>{cloudInvoices=[];if(activeTab==='invoices')render();});
+      stopCloudInvoices = null;
+      cloudInvoices = [];
+      if (cloudUser?.uid !== privateSyncAdminUid) return;
+      stopCloudInvoices = jonasCloud.db.collection('invoices').onSnapshot(snapshot => {
+        if (cloudUser?.uid !== privateSyncAdminUid) return;
+        cloudInvoices = snapshot.docs.map(cloudInvoice);
+        if (activeTab === 'invoices') render();
+      }, error => {
+        cloudInvoices = [];
+        console.error('Error al leer facturas:', error);
+        if (activeTab === 'invoices') {
+          render();
+          toast('No se pudieron sincronizar las facturas');
+        }
+      });
     }
     function startCloudClaims() {
       stopCloudClaims?.();
@@ -1126,3 +1173,4 @@
   </script>
 </body>
 </html>
+
